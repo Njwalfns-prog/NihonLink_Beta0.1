@@ -38,7 +38,10 @@
                     <li><a href="{{ url('/dashboard') }}" class="footer__nav-link">Dashboard</a></li>
                     {{-- Tambah Lokasi hanya untuk admin. TODO: sesuaikan pengecekan role. --}}
                     @if(auth()->user()->role === 'admin')
-                    <li><a href="{{ url('/places/create') }}" class="footer__nav-link">Tambah Lokasi</a></li>
+                    <li><a href="{{ route('admin.places.pending') }}" class="footer__nav-link">Tinjau Pengajuan</a></li>
+                    <li><a href="{{ route('admin.places.index') }}" class="footer__nav-link">Kelola Tempat</a></li>
+                    @else
+                    <li><a href="{{ route('places.create') }}" class="footer__nav-link">Ajukan Tempat</a></li>
                     @endif
                 @else
                     <li><a href="{{ url('/login') }}" class="footer__nav-link">Masuk</a></li>

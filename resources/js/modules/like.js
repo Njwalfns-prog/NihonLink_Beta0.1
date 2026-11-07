@@ -16,6 +16,10 @@ import { showToast } from './toast.js';
 
 // Ambil status like dari localStorage
 function getLikedSet() {
+    if (Array.isArray(window.jmapLikedIds)) {
+        return new Set(window.jmapLikedIds.map(String));
+    }
+
     try {
         const raw = localStorage.getItem('jmap_likes');
         return new Set(raw ? JSON.parse(raw) : []);
@@ -62,9 +66,57 @@ export function initLikeButton(btn, locationId, initialCount) {
 /**
  * Toggle status like
  */
-function toggleLike(btn, id) {
+async function toggleLike(btn, id) {
     const wasLiked = likedSet.has(id);
     const prevCount = likeCounts[id] || 0;
+
+    if (window.jmapLikeUrlTemplate) {
+        if (btn.dataset.likePending === 'true') return;
+        btn.dataset.likePending = 'true';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(window.jmapLikeUrlTemplate.replace('__PLACE_ID__', encodeURIComponent(id)), {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const data = await response.json();
+            const isLiked = Boolean(data.is_liked);
+            const newCount = Number(data.likes_count) || 0;
+            if (isLiked) likedSet.add(id);
+            else likedSet.delete(id);
+            likeCounts[id] = newCount;
+            window.jmapLikedIds = [...likedSet];
+            saveLikedSet(likedSet);
+
+            renderLikeBtn(btn, id, isLiked, newCount, prevCount);
+            if (isLiked) {
+                spawnParticles(btn);
+                btn.classList.add('pop');
+                btn.addEventListener('animationend', () => btn.classList.remove('pop'), { once: true });
+                showToast('Ditambahkan ke favorit!', 'like', 2500);
+            } else {
+                showToast('Dihapus dari favorit', 'info', 2000);
+            }
+            document.querySelectorAll(`[data-like-id="${id}"]`).forEach((otherButton) => {
+                if (otherButton !== btn) renderLikeBtn(otherButton, id, isLiked, newCount, prevCount);
+            });
+        } catch (error) {
+            console.error('Gagal menyimpan like:', error);
+            showToast('Like gagal disimpan. Coba lagi.', 'error', 3000);
+        } finally {
+            btn.dataset.likePending = 'false';
+            btn.disabled = false;
+        }
+        return;
+    }
+
     const newCount  = wasLiked ? Math.max(0, prevCount - 1) : prevCount + 1;
 
     // Update state

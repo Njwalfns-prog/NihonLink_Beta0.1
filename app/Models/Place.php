@@ -3,10 +3,36 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Place extends Model
 {
-    protected $fillable = ['name', 'category', 'description', 'latitude', 'longitude', 'image'];
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(PlaceReview::class);
+    }
+
+    public function likes(): HasMany
+    {
+        return $this->hasMany(PlaceLike::class);
+    }
+
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    protected $fillable = [
+        'name',
+        'category',
+        'description',
+        'latitude',
+        'longitude',
+        'image',
+        'user_id',
+        'status',
+    ];
     protected $appends = ['image_url'];
 
     public function getImageUrlAttribute()
@@ -17,5 +43,6 @@ class Place extends Model
         if (str_starts_with($this->image, 'http')) {
             return $this->image;
         }
-        return '/storage/' . ltrim($this->image, '/');    }
+        return '/storage/' . ltrim($this->image, '/');
+    }
 }

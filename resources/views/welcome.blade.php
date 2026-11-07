@@ -297,18 +297,19 @@
 
             @auth
             <div class="about-cta">
-                {{--
-                    Tombol Dashboard hanya untuk semua user login.
-                    Tombol Tambah Lokasi HANYA untuk admin (ikuti role yang sama
-                    dengan navigation.blade.php: auth()->user()->role === 'admin').
-                    TODO: Pastikan kolom `role` tersedia di model User.
-                --}}
                 <a href="{{ url('/dashboard') }}" class="btn btn--primary btn--lg">
                     <i class="fas fa-th-large" aria-hidden="true"></i> Dashboard
                 </a>
                 @if(auth()->user()->role === 'admin')
-                <a href="{{ url('/places/create') }}" class="btn btn--outline btn--lg">
-                    <i class="fas fa-plus" aria-hidden="true"></i> Tambah Lokasi
+                <a href="{{ route('admin.places.pending') }}" class="btn btn--outline btn--lg">
+                    <i class="fas fa-clipboard-check" aria-hidden="true"></i> Tinjau Pengajuan
+                </a>
+                <a href="{{ route('admin.places.index') }}" class="btn btn--outline btn--lg">
+                    <i class="fas fa-list" aria-hidden="true"></i> Kelola Tempat
+                </a>
+                @else
+                <a href="{{ route('places.create') }}" class="btn btn--outline btn--lg">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Ajukan Tempat
                 </a>
                 @endif
             </div>
@@ -377,7 +378,7 @@
             'lng'         => (float) $p->longitude,
             'kota'        => 'Indonesia',   // TODO: tambahkan kolom city di model
             'deskripsi'   => $p->description ?? '',
-            'jumlah_like' => 0,             // TODO: sambungkan ke tabel likes
+            'jumlah_like' => (int) ($p->likes_count ?? 0),
             'image'       => $p->image ?? null,
             'rating'      => (float) ($p->reviews_avg_rating ?? 0),
             'review_count'=> (int) ($p->reviews_count ?? 0),
@@ -391,6 +392,13 @@
      * Digunakan oleh map.js jika tersedia.
      */
     window.jmapPlaces = @json($mappedPlaces);
+    @auth
+        window.jmapLikedIds = @json(auth()->user()->placeLikes()->pluck('place_id')->map(fn ($id) => (string) $id));
+        window.jmapLikeUrlTemplate = @json(route('places.like.toggle', ['place' => '__PLACE_ID__']));
+    @else
+        window.jmapLikedIds = [];
+        window.jmapLikeUrlTemplate = null;
+    @endauth
 
     /**
      * Helper global: klik card kategori → scroll ke peta + terapkan filter.

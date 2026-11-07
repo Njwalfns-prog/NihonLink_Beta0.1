@@ -72,18 +72,18 @@
                             <i class="fas fa-user" aria-hidden="true"></i> Profil
                         </a>
 
-                        {{--
-                            Menu Tambah Lokasi HANYA untuk admin.
-                            TODO: Sesuaikan pengecekan role dengan sistem backend.
-                            Referensi: navigation.blade.php baris 15 (auth()->user()->role === 'admin')
-                        --}}
                         @if(auth()->user()->role === 'admin')
                         <div class="navbar__dropdown-divider"></div>
-                        <a href="{{ url('/places/create') }}" class="navbar__dropdown-item navbar__dropdown-item--admin" role="menuitem">
-                            <i class="fas fa-plus" aria-hidden="true"></i> Tambah Lokasi
+                        <a href="{{ route('admin.places.pending') }}" class="navbar__dropdown-item navbar__dropdown-item--admin" role="menuitem">
+                            <i class="fas fa-clipboard-check" aria-hidden="true"></i> Tinjau Pengajuan
                         </a>
-                        <a href="{{ route('places.index') }}" class="navbar__dropdown-item navbar__dropdown-item--admin" role="menuitem">
-                            <i class="fas fa-list" aria-hidden="true"></i> Kelola Lokasi
+                        <a href="{{ route('admin.places.index') }}" class="navbar__dropdown-item navbar__dropdown-item--admin" role="menuitem">
+                            <i class="fas fa-list" aria-hidden="true"></i> Kelola Tempat
+                        </a>
+                        @else
+                        <div class="navbar__dropdown-divider"></div>
+                        <a href="{{ route('places.create') }}" class="navbar__dropdown-item" role="menuitem">
+                            <i class="fas fa-plus" aria-hidden="true"></i> Ajukan Tempat
                         </a>
                         @endif
 
@@ -133,8 +133,10 @@
                     TODO: Sesuaikan pengecekan role dengan sistem backend.
                 --}}
                 @if(auth()->user()->role === 'admin')
-                <li><a href="{{ url('/places/create') }}" class="navbar__mobile-link navbar__mobile-link--admin">➕ Tambah Lokasi</a></li>
-                <li><a href="{{ route('places.index') }}" class="navbar__mobile-link navbar__mobile-link--admin">📋 Kelola Lokasi</a></li>
+                <li><a href="{{ route('admin.places.pending') }}" class="navbar__mobile-link navbar__mobile-link--admin">Tinjau Pengajuan</a></li>
+                <li><a href="{{ route('admin.places.index') }}" class="navbar__mobile-link navbar__mobile-link--admin">📋 Kelola Tempat</a></li>
+                @else
+                <li><a href="{{ route('places.create') }}" class="navbar__mobile-link">Ajukan Tempat</a></li>
                 @endif
                 <li>
                     <form method="POST" action="{{ route('logout') }}">

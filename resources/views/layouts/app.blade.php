@@ -19,6 +19,9 @@
 
     {{-- Vite: mengompilasi CSS (app.css + aos + leaflet) dan JS (app.js) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (request()->is('admin/places*'))
+        <link rel="stylesheet" href="{{ asset('css/admin-places.css') }}?v={{ md5_file(public_path('css/admin-places.css')) }}">
+    @endif
 
     {{-- Stack CSS tambahan per-halaman --}}
     @stack('styles')
@@ -80,13 +83,13 @@
     @auth
         @if(auth()->user()->role === 'admin')
         <a
-            href="{{ url('/places/create') }}"
+            href="{{ route('admin.places.pending') }}"
             class="fab-add"
             id="fab-add"
-            aria-label="Tambah lokasi baru"
-            data-tooltip="Tambah Lokasi"
+            aria-label="Tinjau pengajuan tempat"
+            data-tooltip="Tinjau Pengajuan"
         >
-            <i class="fas fa-plus" aria-hidden="true"></i>
+            <i class="fas fa-clipboard-check" aria-hidden="true"></i>
         </a>
         @endif
     @endauth
@@ -99,6 +102,7 @@
         title="Kembali ke atas"
     >
         <i class="fas fa-chevron-up" aria-hidden="true"></i>
+        <span>Ke atas</span>
     </button>
 
     {{--

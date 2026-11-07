@@ -1,54 +1,84 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Daftar Tempat') }}
-        </h2>
+        <div class="place-list-heading">
+            <h2 class="place-list-title">Daftar Tempat</h2>
+            <p>Jelajahi lokasi budaya Jepang yang sudah diverifikasi komunitas.</p>
+        </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                @if(session('success'))
-                    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4" role="alert">
-                        {{ session('success') }}
-                    </div>
-                @endif
-    <table class="min-w-full bg-white shadow rounded">
-        <thead>
-            <tr>
-                <th class="px-4 py-2 border">Nama</th>
-                <th class="px-4 py-2 border">Kategori</th>
-                <th class="px-4 py-2 border">Foto</th>
-                <th class="px-4 py-2 border">Koordinat</th>
-                <th class="px-4 py-2 border">Deskripsi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($places as $place)
-                <tr>
-                    <td class="px-4 py-2 border">{{ $place->name }}</td>
-                    <td class="px-4 py-2 border">{{ $place->category }}</td>
-                    <td class="px-4 py-2 border">
-                        @if($place->image)
-                            <img src="{{ asset('storage/'.$place->image) }}" alt="{{ $place->name }}" class="h-16 w-16 object-cover rounded" />
-                        @else
-                            <span class="text-gray-500">Tidak ada</span>
-                        @endif
-                    </td>
-                    <td class="px-4 py-2 border">
-                        {{ $place->latitude }}, {{ $place->longitude }}
-                    </td>
-                    <td class="px-4 py-2 border">{{ $place->description ?: '—' }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="5" class="px-4 py-2 text-center">Tidak ada data tempat.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-    <div class="mt-4">
-        <a href="{{ route('places.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded">Ajukan Tempat Baru</a>
-    </div>
+    <section class="place-list-page">
+        @if (session('status'))
+            <div class="place-list-alert" role="status">{{ session('status') }}</div>
+        @endif
+
+        <div class="place-list-toolbar">
+            <div>
+                <p class="place-list-eyebrow">PETA NIHONLINK</p>
+                <h3>{{ $places->count() }} lokasi tersedia</h3>
+                <p>Tempat-tempat ini sudah lolos verifikasi admin.</p>
+            </div>
+            <div class="place-list-actions">
+                <a href="{{ route('home') }}" class="place-list-button place-list-button--secondary">Lihat Peta</a>
+                @auth
+                    @if (auth()->user()->role === 'admin')
+                        <a href="{{ route('admin.places.index') }}" class="place-list-button place-list-button--secondary">Kelola Tempat</a>
+                        <a href="{{ route('admin.places.create') }}" class="place-list-button place-list-button--primary">Tambah Tempat</a>
+                    @else
+                        <a href="{{ route('places.create') }}" class="place-list-button place-list-button--primary">Ajukan Tempat</a>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="place-list-button place-list-button--primary">Masuk untuk Mengajukan</a>
+                @endauth
             </div>
         </div>
-    </div>
+
+        <div class="place-list-card">
+            @if ($places->isEmpty())
+                <div class="place-list-empty">
+                    <h3>Belum ada tempat untuk ditampilkan</h3>
+                    <p>Tempat yang disetujui admin akan muncul di sini.</p>
+                </div>
+            @else
+                <div class="place-list-table-wrap">
+                    <table class="place-list-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Tempat</th>
+                                <th scope="col">Kategori</th>
+                                <th scope="col">Lokasi</th>
+                                <th scope="col">Deskripsi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($places as $place)
+                                <tr>
+                                    <td>
+                                        <div class="place-list-name-cell">
+                                            @if ($place->image)
+                                                <img class="place-list-photo" src="{{ $place->image_url }}" alt="Foto {{ $place->name }}" loading="lazy">
+                                            @else
+                                                <div class="place-list-photo place-list-photo--empty" aria-label="Tidak ada foto">Tidak ada foto</div>
+                                            @endif
+                                            <div>
+                                                <h4>{{ $place->name }}</h4>
+                                                <span>Disetujui</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="place-list-category">{{ $place->category }}</span></td>
+                                    <td>
+                                        <a class="place-list-coordinates" href="https://www.google.com/maps?q={{ $place->latitude }},{{ $place->longitude }}" target="_blank" rel="noopener noreferrer">
+                                            {{ number_format((float) $place->latitude, 5) }}, {{ number_format((float) $place->longitude, 5) }}
+                                            <span>Buka peta ↗</span>
+                                        </a>
+                                    </td>
+                                    <td><p class="place-list-description">{{ $place->description ?: 'Belum ada deskripsi.' }}</p></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </section>
 </x-app-layout>

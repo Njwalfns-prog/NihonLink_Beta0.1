@@ -1,28 +1,24 @@
 <?php
 
-use Illuminate\Database\Migrations\MigratesSchemaUp;
-use Illuminate\Database\Schema;
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-class CreatePlaceApprovalsTable extends Migration
+return new class extends Migration
 {
-    protected $table = 'place_approvals';
-
-    public function up()
+    public function up(): void
     {
-        Schema::create($this->table, function (Blueprint $table) {
-            $table->unsignedBigInteger('place_id')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->enum('status', ['approved', 'rejected'])->default('pending');
+        Schema::create('place_approvals', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('place_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->timestamps();
-            $table->foreign('place_id')->references('id')->on('places');
-            $table->foreign('user_id')->references('id')->on('users');
         });
     }
 
-    public function down()
+    public function down(): void
     {
-        Schema::dropIfExists($this->table);
+        Schema::dropIfExists('place_approvals');
     }
-
-}
+};
