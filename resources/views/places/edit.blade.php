@@ -1,95 +1,71 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Edit Tempat') }}
-        </h2>
+        <h2>Edit Lokasi</h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+    <div class="suggestion-page">
+        <div class="suggestion-card">
+            <form method="POST" action="{{ route('places.update', $place) }}" enctype="multipart/form-data" class="suggestion-form">
+                @csrf
+                @method('PUT')
 
-                <form method="POST" action="{{ route('places.update', $place) }}" enctype="multipart/form-data">
-                    @csrf
-                    @method('PUT')
+                <div class="suggestion-field">
+                    <label for="edit-name">Nama Lokasi</label>
+                    <input id="edit-name" type="text" name="name" value="{{ old('name', $place->name) }}" required>
+                    @error('name') <p class="suggestion-error">{{ $message }}</p> @enderror
+                </div>
 
-                    <!-- Name -->
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700">Nama Tempat</label>
-                        <input type="text" name="name" value="{{ old('name', $place->name) }}"
-                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
-                        @error('name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                <div class="suggestion-field">
+                    <label for="edit-category">Kategori</label>
+                    <input id="edit-category" type="text" name="category" value="{{ old('category', $place->category) }}" required>
+                    @error('category') <p class="suggestion-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="suggestion-field">
+                    <label for="edit-description">Deskripsi <span>(opsional)</span></label>
+                    <textarea id="edit-description" name="description" rows="4">{{ old('description', $place->description) }}</textarea>
+                    @error('description') <p class="suggestion-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="suggestion-coordinates">
+                    <div class="suggestion-field">
+                        <label for="latitude">Latitude</label>
+                        <input type="text" name="latitude" id="latitude" value="{{ old('latitude', $place->latitude) }}" required>
+                        @error('latitude') <p class="suggestion-error">{{ $message }}</p> @enderror
                     </div>
-
-                    <!-- Category -->
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700">Kategori</label>
-                        <input type="text" name="category" value="{{ old('category', $place->category) }}"
-                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
-                        @error('category') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    <div class="suggestion-field">
+                        <label for="longitude">Longitude</label>
+                        <input type="text" name="longitude" id="longitude" value="{{ old('longitude', $place->longitude) }}" required>
+                        @error('longitude') <p class="suggestion-error">{{ $message }}</p> @enderror
                     </div>
+                </div>
 
-                    <!-- Description -->
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
-                        <textarea name="description" rows="3"
-                                  class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">{{ old('description', $place->description) }}</textarea>
-                        @error('description') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                <div class="suggestion-field">
+                    <div class="suggestion-map-heading">
+                        <label for="map">Titik Lokasi</label>
+                        <span>Klik peta untuk mengubah koordinat</span>
                     </div>
+                    <div id="map" class="suggestion-map"></div>
+                </div>
 
-                    <!-- Koordinat -->
-                    <div class="mb-4 grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700">Latitude</label>
-                            <input type="text" name="latitude" id="latitude"
-                                   value="{{ old('latitude', $place->latitude) }}"
-                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm bg-gray-50" required>
-                            @error('latitude') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700">Longitude</label>
-                            <input type="text" name="longitude" id="longitude"
-                                   value="{{ old('longitude', $place->longitude) }}"
-                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm bg-gray-50" required>
-                            @error('longitude') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
+                <div class="suggestion-field">
+                    <label for="edit-image">Foto Lokasi <span>(kosongkan jika tidak diubah)</span></label>
+                    @if($place->image)
+                        <img src="{{ asset('storage/' . $place->image) }}" class="admin-place-current-image" alt="Foto saat ini">
+                    @endif
+                    <input id="edit-image" type="file" name="image" accept="image/*">
+                    @error('image') <p class="suggestion-error">{{ $message }}</p> @enderror
+                </div>
 
-                    <!-- Peta Leaflet -->
-                    <div class="mb-6">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Klik peta untuk mengubah lokasi</label>
-                        <div id="map" style="height: 300px; border-radius: 8px;"></div>
-                    </div>
-
-                    <!-- Gambar -->
-                    <div class="mb-6">
-                        <label class="block text-sm font-medium text-gray-700">Gambar (kosongkan jika tidak ingin mengubah)</label>
-                        @if($place->image)
-                            <div class="mb-2">
-                                <img src="{{ asset('storage/'.$place->image) }}" class="h-24 rounded" alt="Gambar saat ini">
-                                <p class="text-xs text-gray-500 mt-1">Gambar saat ini</p>
-                            </div>
-                        @endif
-                        <input type="file" name="image" accept="image/*"
-                               class="mt-1 block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-                        @error('image') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="flex justify-between">
-                        <a href="{{ route('places.index') }}" class="px-4 py-2 text-gray-600 hover:underline">Batal</a>
-                        <button type="submit"
-                                class="bg-blue-600 text-white px-8 py-3 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 shadow-sm">
-                            Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
-
-            </div>
+                <div class="suggestion-actions">
+                    <a href="{{ route('places.index') }}" class="suggestion-cancel">Batal</a>
+                    <button type="submit" class="suggestion-submit">Simpan perubahan</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- Leaflet -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         const initLat = {{ $place->latitude }};
@@ -101,7 +77,7 @@
             attribution: '© OpenStreetMap contributors'
         }).addTo(map);
 
-        let marker = L.marker([initLat, initLng]).addTo(map);
+        const marker = L.marker([initLat, initLng]).addTo(map);
 
         map.on('click', function (e) {
             const lat = e.latlng.lat.toFixed(6);

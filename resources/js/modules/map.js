@@ -1,26 +1,14 @@
 /**
- * map.js – Inisialisasi peta Leaflet dan semua fitur interaksi
- *
- * Fitur:
- * - Marker custom L.divIcon (pin merah + ikon kategori)
- * - Efek pulse saat hover marker
- * - Popup fade + slide-up dengan tombol like + tombol Google Maps
- * - Klik card → map.flyTo ke lokasi, marker berdenyut
- * - Filter chip: marker fade/tampil + card ter-filter
- * - Empty state saat tidak ada hasil
- * - Staggered fade-in card saat load
- * - Search bar real-time
- * - Tombol "Buka di Google Maps" di setiap card dan popup
- * - Guest gate: guest tidak bisa like/review (modal ajakan login)
+ * map.js – Inisialisasi peta Leaflet dan semua interaksi lokasi NihonLink.
  */
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { initLikeButton } from './like.js';
-import { showGuestGate }  from './guest-gate.js';
+import { showGuestGate } from './guest-gate.js';
+import { showToast } from './toast.js';
+import { iconSvg } from './icons.js';
 
-// ── Data dummy lokasi (8 kota di Indonesia) ────────────────────────────────
-// TODO: Ganti dengan data dari backend ($places) bila diperlukan via API
 export const DUMMY_LOCATIONS = [
     {
         id: 1,
@@ -29,125 +17,115 @@ export const DUMMY_LOCATIONS = [
         lat: -6.2088,
         lng: 106.8456,
         kota: 'Jakarta',
-        deskripsi: 'Studio cosplay dan penyewaan kostum anime terlengkap di Jakarta. Tersedia studio foto, rias wajah profesional, dan koleksi 500+ kostum.',
+        deskripsi: 'Studio cosplay dan penyewaan kostum anime dengan ruang foto dan koleksi kostum beragam.',
         jumlah_like: 128,
         image: null,
-    },
-    {
-        id: 2,
-        nama: 'Anime Festival Asia Jakarta',
-        kategori: 'event',
-        lat: -6.1751,
-        lng: 106.8272,
-        kota: 'Jakarta',
-        deskripsi: 'Festival anime tahunan terbesar di Asia Tenggara. Menampilkan penampilan band anime, guest dari Jepang, dan bazar merchandise.',
-        jumlah_like: 374,
-        image: null,
-    },
-    {
-        id: 3,
-        nama: 'Komunitas Otaku Bandung',
-        kategori: 'komunitas',
-        lat: -6.9175,
-        lng: 107.6191,
-        kota: 'Bandung',
-        deskripsi: 'Komunitas pecinta anime & manga terbesar di Bandung. Rutin mengadakan nonton bareng, diskusi, dan gathering bulanan.',
-        jumlah_like: 89,
-        image: null,
-    },
-    {
-        id: 4,
-        nama: 'Akihabara Store Surabaya',
-        kategori: 'merchandise',
-        lat: -7.2575,
-        lng: 112.7521,
-        kota: 'Surabaya',
-        deskripsi: 'Toko merchandise anime, manga, dan figur koleksi. Import langsung dari Jepang, stok selalu update tiap minggu.',
-        jumlah_like: 203,
-        image: null,
-    },
-    {
-        id: 5,
-        nama: 'Sakura Matsuri Yogyakarta',
-        kategori: 'event',
-        lat: -7.7956,
-        lng: 110.3695,
-        kota: 'Yogyakarta',
-        deskripsi: 'Festival musim semi bertema sakura. Ada pertunjukan tradisional Jepang, workshop origami, dan pameran fotografi.',
-        jumlah_like: 156,
-        image: null,
-    },
-    {
-        id: 6,
-        nama: 'Manga Library Medan',
-        kategori: 'komunitas',
-        lat: 3.5952,
-        lng: 98.6722,
-        kota: 'Medan',
-        deskripsi: 'Perpustakaan manga terbesar di Sumatera. Koleksi 10.000+ volume, tersedia ruang baca nyaman dan spot foto bertema Jepang.',
-        jumlah_like: 67,
-        image: null,
-    },
-    {
-        id: 7,
-        nama: 'Cosplay Championship Bali',
-        kategori: 'cosplay',
-        lat: -8.4095,
-        lng: 115.1889,
-        kota: 'Bali',
-        deskripsi: 'Kompetisi cosplay internasional tahunan. Peserta dari seluruh Asia, berhadiah perjalanan ke Jepang untuk pemenang.',
-        jumlah_like: 445,
-        image: null,
-    },
-    {
-        id: 8,
-        nama: 'Japan Culture Center Makassar',
-        kategori: 'komunitas',
-        lat: -5.1477,
-        lng: 119.4327,
-        kota: 'Makassar',
-        deskripsi: 'Pusat kebudayaan Jepang di Sulawesi. Kelas bahasa Jepang, kegiatan budaya, dan perpustakaan koleksi buku Jepang.',
-        jumlah_like: 91,
-        image: null,
+        image_url: null,
+        rating: 0,
+        review_count: 0,
     },
 ];
 
-// Warna dan ikon per kategori
+// Warna, ikon Lucide, label, dan placeholder SVG khusus per kategori
 const CATEGORY_CONFIG = {
-    cosplay:     { color: '#8b5cf6', icon: '🎭', label: 'Cosplay' },
-    event:       { color: '#f59e0b', icon: '🎉', label: 'Event' },
-    komunitas:   { color: '#10b981', icon: '👥', label: 'Komunitas' },
-    merchandise: { color: '#3b82f6', icon: '🛍️', label: 'Merchandise' },
-    anime:       { color: '#ec4899', icon: '🎌', label: 'Anime' },
-    default:     { color: '#C1272D', icon: '📍', label: 'Lokasi' },
+    cosplay: {
+        color: '#5B4B8A',
+        icon: 'camera',
+        label: 'Cosplay',
+        placeholder: '/images/placeholders/cosplay.svg',
+    },
+    event: {
+        color: '#C8362B',
+        icon: 'calendar',
+        label: 'Event',
+        placeholder: '/images/placeholders/event.svg',
+    },
+    komunitas: {
+        color: '#2B6E63',
+        icon: 'users',
+        label: 'Komunitas',
+        placeholder: '/images/placeholders/komunitas.svg',
+    },
+    merchandise: {
+        color: '#25406B',
+        icon: 'shopping-bag',
+        label: 'Merchandise',
+        placeholder: '/images/placeholders/merchandise.svg',
+    },
+    anime: {
+        color: '#7A496B',
+        icon: 'clapperboard',
+        label: 'Anime',
+        placeholder: '/images/placeholders/anime.svg',
+    },
+    kuliner: {
+        color: '#B45309',
+        icon: 'utensils',
+        label: 'Kuliner',
+        placeholder: '/images/placeholders/kuliner.svg',
+    },
+    toko: {
+        color: '#3F6212',
+        icon: 'store',
+        label: 'Toko',
+        placeholder: '/images/placeholders/toko.svg',
+    },
+    default: {
+        color: '#25406B',
+        icon: 'map-pin',
+        label: 'Lokasi',
+        placeholder: '/images/placeholders/default.svg',
+    },
 };
 
 function normalizeCategory(kategori) {
     return String(kategori || '').trim().toLowerCase().replace(/\s+/g, '_');
 }
 
-export function getCategoryConfig(kategori) {
-    return CATEGORY_CONFIG[normalizeCategory(kategori)] || CATEGORY_CONFIG.default;
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
-// Cek apakah pengguna sudah login (dikirim dari Blade via window.nihonlinkAuth)
+export function getCategoryConfig(kategori) {
+    const key = normalizeCategory(kategori);
+    if (CATEGORY_CONFIG[key]) {
+        return CATEGORY_CONFIG[key];
+    }
+    const raw = String(kategori || '').trim();
+    const label = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : CATEGORY_CONFIG.default.label;
+    return { ...CATEGORY_CONFIG.default, label };
+}
+
+function resolvePlaceImage(loc, cfg) {
+    if (loc.image_url) return loc.image_url;
+    if (loc.image) {
+        return String(loc.image).startsWith('http') || String(loc.image).startsWith('/')
+            ? loc.image
+            : `/storage/${String(loc.image).replace(/^\/+/, '')}`;
+    }
+    return cfg.placeholder;
+}
+
 function isAuthenticated() {
     return window.nihonlinkAuth?.authenticated === true;
 }
 
-// State filter aktif
-let activeFilter   = 'semua';
-let searchQuery    = '';
-let mapInstance    = null;
-let markerMap      = {};     // id → { marker, loc }
+let activeFilter = 'semua';
+let searchQuery = '';
+let mapInstance = null;
+let markerMap = {};
 let activeMarkerId = null;
+let googleMapsHandlerRegistered = false;
+let userInteractedWithMap = false;
 
-/**
- * Buat ikon marker kustom
- */
 function createMarkerIcon(kategori, active = false) {
-    const cfg  = getCategoryConfig(kategori);
-    const size = active ? 44 : 38;
+    const cfg = getCategoryConfig(kategori);
+    const size = active ? 40 : 34;
 
     return L.divIcon({
         className: 'jmap-marker',
@@ -156,11 +134,10 @@ function createMarkerIcon(kategori, active = false) {
                 width: ${size}px;
                 height: ${size}px;
                 background: ${cfg.color};
-                border: 3px solid white;
+                border: 2.5px solid #FFFFFF;
                 border-radius: 50% 50% 50% 0;
                 transform: rotate(-45deg);
-                box-shadow: 0 3px 12px rgba(0,0,0,.35);
-                transition: all 250ms ease;
+                box-shadow: 0 2px 6px rgba(27,31,42,.24);
                 position: relative;
             ">
                 <div style="
@@ -170,58 +147,137 @@ function createMarkerIcon(kategori, active = false) {
                     align-items: center;
                     justify-content: center;
                     transform: rotate(45deg);
-                    font-size: ${size * 0.4}px;
-                    line-height: 1;
-                ">${cfg.icon}</div>
+                    color: #FFFFFF;
+                ">${iconSvg(cfg.icon, { size: active ? 16 : 14, className: 'jmap-marker-svg' })}</div>
             </div>
         `,
-        iconSize:    [size, size],
-        iconAnchor:  [size / 2, size],
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size],
         popupAnchor: [0, -(size + 4)],
     });
 }
 
-/**
- * Buat URL Google Maps Search dari koordinat
- * Menggunakan endpoint search (bukan directions) sesuai spesifikasi
- */
-function gmapsUrl(lat, lng) {
-    return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+function gmapsUrl(lat, lng, origin = null) {
+    const params = new URLSearchParams({ api: '1' });
+    if (origin) {
+        params.set('origin', `${origin.latitude},${origin.longitude}`);
+    }
+    params.set('destination', `${lat},${lng}`);
+
+    return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
-/**
- * Buat konten popup marker
- */
+function openGoogleMapsDirections(link) {
+    const mapsWindow = window.open('about:blank', '_blank');
+    if (!mapsWindow) {
+        showToast('Izinkan pop-up untuk membuka Google Maps.', 'info');
+        return;
+    }
+
+    mapsWindow.opener = null;
+    mapsWindow.document.title = 'Membuka Google Maps';
+    mapsWindow.document.body.textContent = 'Mencari lokasi asal...';
+
+    const locationTimeoutMs = 10000;
+    let locationRequestFinished = false;
+    let locationTimeout;
+    const fallbackToDirections = (message) => {
+        if (locationRequestFinished) return;
+
+        locationRequestFinished = true;
+        clearTimeout(locationTimeout);
+        if (!mapsWindow.closed) {
+            mapsWindow.location.replace(link.href);
+            if (message) {
+                showToast(message, 'info', 3500);
+            }
+        }
+    };
+    const geolocation = window.navigator.geolocation;
+
+    if (!geolocation) {
+        fallbackToDirections('Lokasi perangkat tidak tersedia. Rute dibuka tanpa titik asal.');
+        return;
+    }
+
+    locationTimeout = setTimeout(
+        () => fallbackToDirections('Pencarian lokasi habis waktu. Rute dibuka tanpa titik asal.'),
+        locationTimeoutMs,
+    );
+    geolocation.getCurrentPosition(
+        ({ coords }) => {
+            if (locationRequestFinished) return;
+
+            locationRequestFinished = true;
+            clearTimeout(locationTimeout);
+            if (!mapsWindow.closed) {
+                mapsWindow.location.replace(gmapsUrl(
+                    link.dataset.destinationLat,
+                    link.dataset.destinationLng,
+                    coords,
+                ));
+            }
+        },
+        (error) => {
+            const message = error.code === 1
+                ? 'Izin lokasi ditolak. Rute dibuka tanpa titik asal.'
+                : 'Lokasi tidak dapat diakses. Rute dibuka tanpa titik asal.';
+            fallbackToDirections(message);
+        },
+        { timeout: locationTimeoutMs, maximumAge: 0 },
+    );
+}
+
+function registerGoogleMapsHandler() {
+    if (googleMapsHandlerRegistered) return;
+
+    document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        const link = event.target.closest('.card-gmaps-btn, .popup-gmaps-btn');
+        if (!link) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        openGoogleMapsDirections(link);
+    });
+
+    googleMapsHandlerRegistered = true;
+}
+
 function createPopupContent(loc) {
-    const cfg    = getCategoryConfig(loc.kategori);
-    const imgUrl = loc.image
-        ? `/storage/${loc.image}`
-        : `https://images.unsplash.com/photo-1492571350019-22de08371fd3?q=80&w=400&auto=format&fit=crop`;
+    const cfg = getCategoryConfig(loc.kategori);
+    const imgUrl = resolvePlaceImage(loc, cfg);
     const mapsUrl = gmapsUrl(loc.lat, loc.lng);
+    const safeName = escapeHtml(loc.nama);
+    const safeDesc = escapeHtml(loc.deskripsi);
 
     return `
         <div class="custom-popup">
             <img
                 class="custom-popup__img"
-                src="${imgUrl}"
-                alt="${loc.nama}"
-                onerror="this.src='https://images.unsplash.com/photo-1492571350019-22de08371fd3?q=80&w=400&auto=format&fit=crop'"
+                src="${escapeHtml(imgUrl)}"
+                alt="${safeName}"
+                onerror="this.onerror=null;this.src='${escapeHtml(cfg.placeholder)}'"
                 loading="lazy"
             >
             <div class="custom-popup__body">
-                <p class="custom-popup__category">${cfg.icon} ${cfg.label}</p>
-                <h3 class="custom-popup__name">${loc.nama}</h3>
-                <p class="custom-popup__desc">${loc.deskripsi}</p>
+                <p class="custom-popup__category">
+                    ${iconSvg(cfg.icon, { size: 14, className: 'nl-icon nl-icon--inline' })}
+                    <span>${escapeHtml(cfg.label)}</span>
+                </p>
+                <h3 class="custom-popup__name">${safeName}</h3>
+                <p class="custom-popup__desc">${safeDesc}</p>
                 <div class="custom-popup__actions">
-
                     <button
                         class="popup-like-btn"
                         data-like-id="${loc.id}"
                         data-guest="${!isAuthenticated()}"
-                        aria-label="Suka ${loc.nama}"
+                        aria-label="Simpan lokasi ${safeName}"
+                        title="Simpan lokasi"
                     >
                         <span class="popup-like-icon">
-                            <i class="far fa-heart"></i>
+                            ${iconSvg('heart', { size: 15 })}
                         </span>
                         <span class="like-count-wrapper">
                             <span class="like-count">${loc.jumlah_like}</span>
@@ -229,72 +285,89 @@ function createPopupContent(loc) {
                     </button>
 
                     <a
-                        href="${mapsUrl}"
+                        href="${escapeHtml(mapsUrl)}"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="popup-gmaps-btn"
-                        aria-label="Buka ${loc.nama} di Google Maps"
+                        data-destination-lat="${loc.lat}"
+                        data-destination-lng="${loc.lng}"
+                        aria-label="Buka ${safeName} di Google Maps"
                         title="Buka di Google Maps"
                     >
-                        <i class="fab fa-google" aria-hidden="true"></i>
+                        ${iconSvg('external-link', { size: 14 })}
                         <span>Google Maps</span>
                     </a>
-
                 </div>
             </div>
         </div>
     `;
 }
 
-/**
- * Main: inisialisasi peta dan semua fitur
- */
-export function initMap(locations, { deferInitialBounds = false } = {}) {
+function fitAllMarkers(markers) {
+    if (!mapInstance || !markers.length) return;
+    const bounds = L.featureGroup(markers).getBounds();
+    if (!bounds.isValid()) return;
+
+    mapInstance.invalidateSize({ pan: false });
+    mapInstance.fitBounds(bounds, {
+        padding: [40, 40],
+        maxZoom: 12,
+        animate: false,
+    });
+}
+
+export function initMap(locations) {
     const mapEl = document.getElementById('map');
-    if (!mapEl) return;
+    if (!mapEl) return null;
 
-    // Gunakan data dari parameter atau dummy
+    registerGoogleMapsHandler();
+
     const locs = (locations && locations.length) ? locations : DUMMY_LOCATIONS;
+    markerMap = {};
+    userInteractedWithMap = false;
 
-    // ── Inisialisasi Leaflet ──────────────────────────────────
     mapInstance = L.map('map', {
-        center:          [-2.5489, 118.0149],
-        zoom:            5,
+        center: [-2.5489, 118.0149],
+        zoom: 5,
         scrollWheelZoom: true,
-        zoomControl:     false, // Posisikan sendiri
+        zoomControl: false,
     });
 
-    // Tile layer OpenStreetMap
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom:     19,
+        maxZoom: 19,
         attribution: '© <a href="https://www.openstreetmap.org">OpenStreetMap</a>',
     }).addTo(mapInstance);
 
-    // Tombol zoom ke kanan bawah
     L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
 
-    // ── Tambahkan marker ──────────────────────────────────────
-    locs.forEach(loc => {
+    // Tandai interaksi pengguna agar fitBounds otomatis tidak menimpa navigasi manual
+    const markInteracted = () => { userInteractedWithMap = true; };
+    mapInstance.on('dragstart', markInteracted);
+    mapInstance.on('zoomstart', (e) => {
+        if (e.sourceTarget && e.hard === undefined) {
+            // Abaikan fitBounds awal tanpa animasi
+        }
+    });
+    mapEl.addEventListener('pointerdown', markInteracted, { once: true, passive: true });
+    mapEl.addEventListener('wheel', markInteracted, { once: true, passive: true });
+
+    locs.forEach((loc) => {
         const marker = L.marker([loc.lat, loc.lng], {
             icon: createMarkerIcon(loc.kategori),
             riseOnHover: true,
         });
 
-        // Popup dengan animasi fade+slide
         marker.bindPopup(createPopupContent(loc), {
             maxWidth: 260,
             className: 'jmap-popup',
         });
 
-        // Inisialisasi like button di popup saat terbuka
         marker.on('popupopen', () => {
             const btn = document.querySelector(`.popup-like-btn[data-like-id="${loc.id}"]`);
             if (btn) {
                 if (isAuthenticated()) {
-                    // User login: like berfungsi normal
                     initLikeButton(btn, loc.id, loc.jumlah_like);
                 } else {
-                    // Guest: klik like → tampilkan guest gate
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         showGuestGate('like');
@@ -302,120 +375,82 @@ export function initMap(locations, { deferInitialBounds = false } = {}) {
                 }
             }
 
-            setActivePulse(loc.id, true);
+            if (activeMarkerId && activeMarkerId !== loc.id && markerMap[activeMarkerId]) {
+                markerMap[activeMarkerId].marker.setIcon(
+                    createMarkerIcon(markerMap[activeMarkerId].loc.kategori, false),
+                );
+            }
+            marker.setIcon(createMarkerIcon(loc.kategori, true));
             activeMarkerId = loc.id;
         });
 
         marker.on('popupclose', () => {
-            setActivePulse(loc.id, false);
-            activeMarkerId = null;
-        });
-
-        // Efek hover pulse
-        marker.on('mouseover', () => setActivePulse(loc.id, true));
-        marker.on('mouseout', () => {
-            if (activeMarkerId !== loc.id) setActivePulse(loc.id, false);
+            marker.setIcon(createMarkerIcon(loc.kategori, false));
+            if (activeMarkerId === loc.id) activeMarkerId = null;
         });
 
         marker.addTo(mapInstance);
         markerMap[loc.id] = { marker, loc };
     });
 
-    // Atur pandangan awal agar semua marker terlihat sekaligus.
-    const allMarkers = Object.values(markerMap).map(item => item.marker);
+    const allMarkers = Object.values(markerMap).map((item) => item.marker);
     if (allMarkers.length) {
-        requestAnimationFrame(() => {
-            if (!mapInstance) return;
+        // FitBounds pertama kali ke semua marker (segera + setelah layout stabil)
+        fitAllMarkers(allMarkers);
 
-            // Ukur ulang setelah splash ditutup; intro mengatur bounds setelah animasi.
-            mapInstance.invalidateSize({ pan: false });
-            if (!deferInitialBounds) {
-                mapInstance.fitBounds(L.featureGroup(allMarkers).getBounds(), {
-                    padding: [36, 36],
-                    maxZoom: 7,
-                });
-            }
+        requestAnimationFrame(() => {
+            fitAllMarkers(allMarkers);
         });
+
+        window.addEventListener('load', () => {
+            if (!userInteractedWithMap) fitAllMarkers(allMarkers);
+        }, { once: true });
+
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(() => {
+                if (!mapInstance) return;
+                mapInstance.invalidateSize({ pan: false });
+                if (!userInteractedWithMap) fitAllMarkers(allMarkers);
+            });
+            ro.observe(mapEl);
+        }
     }
 
-    // ── Render card di panel sidebar ─────────────────────────
     renderCards(locs);
-
-    // ── Filter chip ───────────────────────────────────────────
     initFilterChips(locs);
-
-    // ── Search bar ────────────────────────────────────────────
     initSearch(locs);
 
     return mapInstance;
 }
 
-// Berikan konteks peta dan marker untuk animasi intro tanpa mengubah fiturnya.
-export function getMapIntroContext() {
-    const markers = Object.values(markerMap).map(item => item.marker);
-    return {
-        map: mapInstance,
-        markers,
-        bounds: markers.length ? L.featureGroup(markers).getBounds() : null,
-    };
-}
-
-/**
- * Efek pulse pada marker (elemen div animasi)
- */
-function setActivePulse(id, on) {
-    const item = markerMap[id];
-    if (!item) return;
-
-    const markerEl = item.marker.getElement();
-    if (!markerEl) return;
-
-    if (on && !markerEl.querySelector('.marker-pulse')) {
-        const pulse = document.createElement('div');
-        pulse.className = 'marker-pulse';
-        pulse.style.cssText = `
-            position: absolute;
-            top: -6px; left: -6px;
-            right: -6px; bottom: -6px;
-            border-radius: 50%;
-            background: rgba(193,39,45,.3);
-            animation: markerPulseAnim 1.2s ease-out infinite;
-            pointer-events: none;
-        `;
-        markerEl.style.overflow = 'visible';
-        markerEl.appendChild(pulse);
-    } else if (!on) {
-        markerEl.querySelector('.marker-pulse')?.remove();
-    }
-}
-
-/**
- * Klik card lokasi → flyTo marker + buka popup + aktifkan card
- */
 export function flyToLocation(id) {
     const item = markerMap[id];
     if (!item || !mapInstance) return;
 
-    mapInstance.flyTo([item.loc.lat, item.loc.lng], 13, {
-        animate: true,
-        duration: 1.2,
-        easeLinearity: 0.25,
-    });
+    userInteractedWithMap = true;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    setTimeout(() => item.marker.openPopup(), 1200);
+    if (reduced) {
+        mapInstance.setView([item.loc.lat, item.loc.lng], 13, { animate: false });
+        item.marker.openPopup();
+    } else {
+        mapInstance.once('moveend', () => item.marker.openPopup());
+        mapInstance.flyTo([item.loc.lat, item.loc.lng], 13, {
+            animate: true,
+            duration: 0.9,
+            easeLinearity: 0.25,
+        });
+    }
 
-    // Aktifkan card
-    document.querySelectorAll('.location-card').forEach(c => c.classList.remove('active-card'));
+    document.querySelectorAll('.location-card').forEach((c) => c.classList.remove('active-card'));
     document.querySelector(`.location-card[data-id="${id}"]`)?.classList.add('active-card');
 
-    // Di mobile: expand bottom sheet saat card diklik
     const sidebar = document.getElementById('map-sidebar');
     if (sidebar?.classList.contains('sheet-collapsed')) {
         sidebar.classList.remove('sheet-collapsed');
     }
 }
 
-/** Sesuaikan pandangan ke marker kategori yang dipilih. */
 export function fitBoundsToCategory(category) {
     if (!mapInstance) return;
 
@@ -431,9 +466,6 @@ export function fitBoundsToCategory(category) {
     });
 }
 
-/**
- * Render daftar card di sidebar panel
- */
 function renderCards(locs) {
     const listEl = document.getElementById('location-list');
     if (!listEl) return;
@@ -445,90 +477,97 @@ function renderCards(locs) {
     if (!visible.length) {
         listEl.innerHTML = `
             <div class="empty-state">
-                <span class="empty-state__icon">🔍</span>
-                <p class="empty-state__title">Tidak ada lokasi</p>
-                <p class="empty-state__desc">Coba ubah filter atau kata kunci pencarian</p>
+                <span class="empty-state__icon" aria-hidden="true">${iconSvg('search', { size: 28 })}</span>
+                <p class="empty-state__title">Lokasi tidak ditemukan</p>
+                <p class="empty-state__desc">Coba pilih kategori lain atau ubah kata kunci pencarian.</p>
             </div>
         `;
         return;
     }
 
-    visible.forEach((loc, i) => {
-        const cfg    = getCategoryConfig(loc.kategori);
-        const imgUrl = loc.image
-            ? `/storage/${loc.image}`
-            : `https://images.unsplash.com/photo-1492571350019-22de08371fd3?q=80&w=200&auto=format&fit=crop`;
+    visible.forEach((loc) => {
+        const cfg = getCategoryConfig(loc.kategori);
+        const imgUrl = resolvePlaceImage(loc, cfg);
         const mapsUrl = gmapsUrl(loc.lat, loc.lng);
+        const safeName = escapeHtml(loc.nama);
+        const safeDesc = escapeHtml(loc.deskripsi);
+        const reviewCount = Number(loc.review_count || 0);
+        const ratingValue = Number(loc.rating || 0);
 
         const card = document.createElement('div');
-        card.className      = 'location-card';
-        card.dataset.id     = loc.id;
+        card.className = 'location-card visible';
+        card.dataset.id = loc.id;
         card.dataset.category = loc.kategori;
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', `Lihat ${loc.nama} di peta`);
 
+        const ratingHtml = reviewCount > 0
+            ? `<div class="location-card__rating" aria-label="Rating ${ratingValue.toFixed(1)} dari 5">${iconSvg('star', { size: 14, className: 'nl-icon nl-icon--star' })} <span>${ratingValue.toFixed(1)} (${reviewCount} ulasan)</span></div>`
+            : '';
+
         card.innerHTML = `
             <img
                 class="location-card__thumb"
-                src="${imgUrl}"
-                alt="${loc.nama}"
+                src="${escapeHtml(imgUrl)}"
+                alt="${safeName}"
                 loading="lazy"
-                onerror="this.src='https://images.unsplash.com/photo-1492571350019-22de08371fd3?q=80&w=200&auto=format&fit=crop'"
+                onerror="this.onerror=null;this.src='${escapeHtml(cfg.placeholder)}'"
             >
             <div class="location-card__info">
-                <span class="location-card__category">${cfg.icon} ${cfg.label}</span>
-                <p class="location-card__name">${loc.nama}</p>
-                <p class="location-card__desc">${loc.deskripsi}</p>
-                ${loc.review_url ? `<div class="location-card__rating" aria-label="Rating ${Number(loc.rating || 0).toFixed(1)} dari 5">★ ${Number(loc.rating || 0).toFixed(1)} <span>(${loc.review_count || 0} ulasan)</span></div>` : ''}
+                <span class="location-card__category">
+                    ${iconSvg(cfg.icon, { size: 14, className: 'nl-icon nl-icon--inline' })}
+                    <span>${escapeHtml(cfg.label)}</span>
+                </span>
+                <p class="location-card__name">${safeName}</p>
+                <p class="location-card__desc">${safeDesc}</p>
+                ${ratingHtml}
 
                 <div class="location-card__footer">
                     <button
                         class="like-btn"
                         data-like-id="${loc.id}"
                         data-guest="${!isAuthenticated()}"
-                        aria-label="Suka ${loc.nama}"
+                        aria-label="Simpan lokasi ${safeName}"
+                        title="Simpan lokasi"
                     ></button>
 
                     <a
-                        href="${mapsUrl}"
+                        href="${escapeHtml(mapsUrl)}"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="card-gmaps-btn"
-                        aria-label="Buka ${loc.nama} di Google Maps"
+                        data-destination-lat="${loc.lat}"
+                        data-destination-lng="${loc.lng}"
+                        aria-label="Buka ${safeName} di Google Maps"
                         title="Buka di Google Maps"
-                        onclick="event.stopPropagation()"
                     >
-                        <i class="fab fa-google" aria-hidden="true"></i>
+                        ${iconSvg('external-link', { size: 14 })}
                         <span>Maps</span>
                     </a>
-                    ${loc.review_url ? `<a href="${loc.review_url}" class="card-review-btn" onclick="event.stopPropagation()">Tulis ulasan</a>` : ''}
+                    ${loc.review_url ? `<a href="${escapeHtml(loc.review_url)}" class="card-review-btn" onclick="event.stopPropagation()">Tulis ulasan</a>` : ''}
                 </div>
             </div>
         `;
 
-        // Klik card → flyTo (kecuali klik tombol-tombol dalam card)
         card.addEventListener('click', (e) => {
-            if (e.target.closest('.like-btn, .card-gmaps-btn')) return;
+            if (e.target.closest('.like-btn, .card-gmaps-btn, .card-review-btn')) return;
             flyToLocation(loc.id);
         });
-        card.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') flyToLocation(loc.id);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                flyToLocation(loc.id);
+            }
         });
 
         listEl.appendChild(card);
 
-        // Staggered fade-in
-        setTimeout(() => card.classList.add('visible'), i * 60 + 50);
-
-        // Inisialisasi tombol like
         const likeBtn = card.querySelector('.like-btn');
         if (likeBtn) {
             if (isAuthenticated()) {
-                // User login: like berfungsi normal
                 initLikeButton(likeBtn, loc.id, loc.jumlah_like);
             } else {
-                // Guest: render visual saja, klik → guest gate
                 renderGuestLikeBtn(likeBtn, loc.jumlah_like);
                 likeBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -539,67 +578,52 @@ function renderCards(locs) {
     });
 }
 
-/**
- * Render tombol like untuk guest (visual saja, tidak berfungsi)
- */
 function renderGuestLikeBtn(btn, count) {
     btn.innerHTML = `
-        <span class="like-btn__icon"><i class="far fa-heart"></i></span>
+        <span class="like-btn__icon">${iconSvg('heart', { size: 15 })}</span>
         <span class="like-count-wrapper">
             <span class="like-count">${count}</span>
         </span>
     `;
-    // Tambahkan kelas tanda "terkunci" untuk UX
     btn.classList.add('like-btn--guest');
 }
 
-/**
- * Filter lokasi berdasarkan activeFilter dan searchQuery
- */
 function filterLocs(locs) {
-    return locs.filter(loc => {
-        const matchCat    = activeFilter === 'semua' || normalizeCategory(loc.kategori) === normalizeCategory(activeFilter);
-        const matchSearch = !searchQuery ||
-            loc.nama.toLowerCase().includes(searchQuery) ||
-            loc.kota.toLowerCase().includes(searchQuery) ||
-            loc.deskripsi.toLowerCase().includes(searchQuery);
+    return locs.filter((loc) => {
+        const matchCat = activeFilter === 'semua' || normalizeCategory(loc.kategori) === normalizeCategory(activeFilter);
+        const matchSearch = !searchQuery
+            || loc.nama.toLowerCase().includes(searchQuery)
+            || loc.kota.toLowerCase().includes(searchQuery)
+            || loc.deskripsi.toLowerCase().includes(searchQuery);
         return matchCat && matchSearch;
     });
 }
 
-/**
- * Terapkan filter pada marker peta dan card panel
- */
 function applyFilter(locs) {
     const visible = filterLocs(locs);
-    const visIds  = new Set(visible.map(l => l.id));
+    const visIds = new Set(visible.map((l) => l.id));
 
-    // Marker: tampil/sembunyi dengan opacity
     Object.entries(markerMap).forEach(([id, { marker }]) => {
         const el = marker.getElement();
         if (!el) return;
 
         if (visIds.has(Number(id))) {
-            el.style.opacity       = '1';
+            el.style.opacity = '1';
             el.style.pointerEvents = 'auto';
-            el.style.transition    = 'opacity 300ms ease';
+            el.style.transition = 'opacity 200ms ease';
         } else {
-            el.style.opacity       = '0.15';
+            el.style.opacity = '0.15';
             el.style.pointerEvents = 'none';
         }
     });
 
-    // Re-render card
     renderCards(locs);
 }
 
-/**
- * Inisialisasi chip filter
- */
 function initFilterChips(locs) {
-    document.querySelectorAll('.chip[data-filter]').forEach(chip => {
+    document.querySelectorAll('.chip[data-filter]').forEach((chip) => {
         chip.addEventListener('click', () => {
-            document.querySelectorAll('.chip[data-filter]').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.chip[data-filter]').forEach((c) => c.classList.remove('active'));
             chip.classList.add('active');
             activeFilter = chip.dataset.filter;
             applyFilter(locs);
@@ -607,9 +631,6 @@ function initFilterChips(locs) {
     });
 }
 
-/**
- * Inisialisasi search bar
- */
 function initSearch(locs) {
     const input = document.getElementById('location-search');
     if (!input) return;

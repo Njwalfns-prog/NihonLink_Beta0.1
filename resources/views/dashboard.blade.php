@@ -11,56 +11,70 @@
 
             <section class="dashboard-welcome">
                 <div class="dashboard-welcome__text">
-                    <h3 class="dashboard-welcome__title">Halo, <span>{{ auth()->user()->name }}</span>!</h3>
+                    <h3 class="dashboard-welcome__title">Halo, {{ auth()->user()->name }}</h3>
                     @if ($isAdmin)
-                        <p class="dashboard-welcome__desc">Tinjau pengajuan lokasi dari komunitas sebelum tampil di peta.</p>
+                        <p class="dashboard-welcome__desc">Periksa pengajuan lokasi dari anggota sebelum ditampilkan di peta publik.</p>
                     @else
-                        <p class="dashboard-welcome__desc">Ajukan tempat menarik dan pantau status pengajuanmu di sini.</p>
+                        <p class="dashboard-welcome__desc">Ajukan lokasi baru dan pantau status pengajuanmu di sini.</p>
                     @endif
                 </div>
                 @unless ($isAdmin)
-                    <a href="{{ route('places.create') }}" class="btn btn--primary">＋ Ajukan Tempat</a>
+                    <a href="{{ route('places.create') }}" class="btn btn--primary btn--pill">
+                        <x-icon name="plus" />
+                        <span>Ajukan lokasi</span>
+                    </a>
                 @endunless
             </section>
 
             @if ($isAdmin)
-                <section class="dashboard-card" style="margin-top: 1.5rem; padding: 1.5rem;">
+                <section class="dashboard-card">
                     <div class="dashboard-card__header">
                         <h3 class="dashboard-card__title">Pengajuan menunggu persetujuan</h3>
-                        <span>{{ $pendingCount }}</span>
+                        <span class="dashboard-status-badge">{{ $pendingCount }} pengajuan</span>
                     </div>
-                    <p class="dashboard-empty__desc">Periksa informasi dan foto lokasi sebelum menyetujui.</p>
-                    <a href="{{ route('admin.places.pending') }}" class="btn btn--primary" style="margin-top: 1rem;">Lihat Pengajuan</a>
-                    <a href="{{ route('admin.places.index') }}" class="btn btn--outline" style="margin-top: 1rem; margin-left: .5rem;">Kelola Tempat</a>
+                    <p class="dashboard-empty__desc" style="margin: 0 0 16px;">Periksa detail dan titik koordinat lokasi sebelum menyetujui.</p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="{{ route('admin.places.pending') }}" class="btn btn--primary btn--pill">Tinjau pengajuan</a>
+                        <a href="{{ route('admin.places.index') }}" class="btn btn--outline btn--pill">Kelola tempat</a>
+                    </div>
                 </section>
             @else
-                <section class="dashboard-card" style="margin-top: 1.5rem; padding: 1.5rem;">
+                <section class="dashboard-card">
                     <div class="dashboard-card__header">
-                        <h3 class="dashboard-card__title">Pengajuan Tempat Saya</h3>
-                        <span>{{ $places->count() }} pengajuan</span>
+                        <h3 class="dashboard-card__title">Pengajuan Lokasi Saya</h3>
+                        <span class="text-sm text-abu">{{ $places->count() }} pengajuan</span>
                     </div>
+                    @php($statusLabel = ['pending' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'])
                     @forelse ($places as $place)
-                        <article style="display:flex; justify-content:space-between; gap:1rem; align-items:center; padding:1rem 0; border-bottom:1px solid #e5e7eb;">
+                        <article class="dashboard-submission-row">
                             <div>
-                                <h4 style="font-weight:600;">{{ $place->name }}</h4>
-                                <p style="font-size:.9rem; color:#6b7280;">{{ ucfirst($place->category) }} · Diajukan {{ $place->created_at->format('d M Y') }}</p>
+                                <h4 class="font-bold text-tinta">{{ $place->name }}</h4>
+                                <p class="text-sm text-abu">{{ ucfirst($place->category) }} &middot; Diajukan {{ $place->created_at->format('d M Y') }}</p>
                             </div>
-                            @php($statusLabel = ['pending' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'])
-                            <span class="dashboard-stat-card__label">{{ $statusLabel[$place->status] ?? ucfirst($place->status) }}</span>
+                            <span class="dashboard-status-badge">{{ $statusLabel[$place->status] ?? ucfirst($place->status) }}</span>
                         </article>
                     @empty
-                        <div class="dashboard-empty" style="padding:2rem 0;">
-                            <p class="dashboard-empty__title">Belum ada pengajuan tempat</p>
-                            <p class="dashboard-empty__desc">Tempat yang kamu ajukan akan tampil di sini beserta statusnya.</p>
+                        <div class="dashboard-empty">
+                            <p class="dashboard-empty__title">Belum ada pengajuan lokasi</p>
+                            <p class="dashboard-empty__desc">Lokasi yang kamu ajukan akan tampil di sini beserta status pemeriksaannya.</p>
                         </div>
                     @endforelse
                 </section>
             @endif
 
-            <div class="dashboard-links" style="margin-top:1.5rem;">
-                <a href="{{ route('home') }}" class="dashboard-link-card"><span class="dashboard-link-card__icon">🗺️</span><span>Lihat Peta</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                <a href="{{ $isAdmin ? route('admin.places.index') : route('places.index') }}" class="dashboard-link-card"><span class="dashboard-link-card__icon">📍</span><span>{{ $isAdmin ? 'Kelola Tempat' : 'Daftar Tempat' }}</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                <a href="{{ route('profile.edit') }}" class="dashboard-link-card"><span class="dashboard-link-card__icon">⚙️</span><span>Pengaturan Profil</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            <div class="dashboard-links">
+                <a href="{{ route('home') }}#peta" class="dashboard-link-card">
+                    <span class="dashboard-link-card__icon"><x-icon name="map" /></span>
+                    <span>Lihat peta</span>
+                </a>
+                <a href="{{ $isAdmin ? route('admin.places.index') : route('places.index') }}" class="dashboard-link-card">
+                    <span class="dashboard-link-card__icon"><x-icon name="map-pin" /></span>
+                    <span>{{ $isAdmin ? 'Kelola tempat' : 'Daftar lokasi' }}</span>
+                </a>
+                <a href="{{ route('profile.edit') }}" class="dashboard-link-card">
+                    <span class="dashboard-link-card__icon"><x-icon name="settings" /></span>
+                    <span>Pengaturan profil</span>
+                </a>
             </div>
         </div>
     </div>

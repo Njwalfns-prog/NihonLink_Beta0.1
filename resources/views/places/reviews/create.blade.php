@@ -1,46 +1,57 @@
 <x-app-layout>
     <div class="review-page">
         <div class="review-page__inner">
-            <a href="{{ route('home') }}" class="review-back"><span aria-hidden="true">←</span> Kembali ke peta</a>
+            <a href="{{ route('home') }}#peta" class="review-back">
+                <x-icon name="chevron-left" />
+                <span>Kembali ke peta</span>
+            </a>
 
             <header class="review-hero">
                 <div class="review-hero__copy">
-                    <span class="review-eyebrow">PENGALAMAN KOMUNITAS</span>
-                    <h1>Ulasan tempat</h1>
+                    <h1>Ulasan Lokasi</h1>
                     <h2>{{ $place->name }}</h2>
-                    <p>{{ $place->description ?: 'Bagikan pengalamanmu dan bantu pengunjung lain menemukan tempat menarik.' }}</p>
+                    <p>{{ $place->description ?: 'Bagikan pengalamanmu mengunjungi tempat ini untuk membantu pengunjung lain.' }}</p>
                     <span class="review-category">{{ ucfirst($place->category) }}</span>
                 </div>
-                <div class="review-score" aria-label="{{ number_format((float) $reviews->avg('rating'), 1) }} dari 5 dari {{ $reviews->count() }} ulasan">
-                    <span class="review-score__number">{{ $reviews->count() ? number_format((float) $reviews->avg('rating'), 1) : '—' }}</span>
-                    <span class="review-score__stars" aria-hidden="true">★★★★★</span>
-                    <span class="review-score__caption">{{ $reviews->count() }} ulasan</span>
-                </div>
+                @if ($reviews->count() > 0)
+                    <div class="review-score" aria-label="{{ number_format((float) $reviews->avg('rating'), 1) }} dari 5 dari {{ $reviews->count() }} ulasan">
+                        <span class="review-score__number">{{ number_format((float) $reviews->avg('rating'), 1) }}</span>
+                        <span class="review-score__stars" aria-hidden="true">
+                            <x-icon name="star" class="nl-icon nl-icon--star" />
+                        </span>
+                        <span class="review-score__caption">{{ $reviews->count() }} ulasan</span>
+                    </div>
+                @endif
             </header>
 
             @if (session('status'))
-                <div class="review-notice" role="status"><span aria-hidden="true">✓</span> {{ session('status') }}</div>
+                <div class="review-notice" role="status">
+                    <x-icon name="check" />
+                    <span>{{ session('status') }}</span>
+                </div>
             @endif
 
             <div class="review-columns">
                 <section class="review-panel review-form-panel">
                     <div class="review-panel__heading">
-                        <span class="review-panel__icon" aria-hidden="true">✎</span>
+                        <span class="review-panel__icon" aria-hidden="true">
+                            <x-icon name="pen-line" />
+                        </span>
                         <div>
-                            <h2>{{ $myReview ? 'Perbarui ulasanmu' : 'Bagikan pengalaman' }}</h2>
-                            <p>Rating dan ulasanmu membantu komunitas.</p>
+                            <h2>{{ $myReview ? 'Perbarui ulasanmu' : 'Tulis ulasan' }}</h2>
+                            <p>Penilaianmu membantu pengunjung lain menentukan tujuan.</p>
                         </div>
                     </div>
 
                     <form method="POST" action="{{ route('places.reviews.store', $place) }}" class="review-form">
                         @csrf
                         <fieldset>
-                            <legend>Seberapa kamu merekomendasikan tempat ini?</legend>
+                            <legend>Penilaian untuk lokasi ini</legend>
                             <div class="review-rating" role="radiogroup" aria-label="Pilih rating bintang">
                                 @for ($star = 1; $star <= 5; $star++)
                                     <label class="review-rating__option">
                                         <input type="radio" name="rating" value="{{ $star }}" @checked((string) old('rating', $myReview?->rating) === (string) $star) required>
-                                        <span aria-hidden="true">★</span>
+                                        <x-icon name="star" />
                                         <span class="sr-only">{{ $star }} bintang</span>
                                     </label>
                                 @endfor
@@ -51,21 +62,28 @@
 
                         <div class="review-field">
                             <label for="review">Ceritakan pengalamanmu</label>
-                            <textarea id="review" name="review" rows="5" maxlength="2000" required placeholder="Apa yang kamu sukai? Bagaimana suasana atau pelayanannya?">{{ old('review', $myReview?->review) }}</textarea>
-                            <div class="review-field__meta"><span>Ulasan akan terlihat oleh pengunjung lain.</span><span id="review-char-count">0 / 2000</span></div>
+                            <textarea id="review" name="review" rows="5" maxlength="2000" required placeholder="Bagaimana suasana, koleksi, atau akses ke tempat ini?">{{ old('review', $myReview?->review) }}</textarea>
+                            <div class="review-field__meta">
+                                <span>Ulasan akan tampil di halaman ini.</span>
+                                <span id="review-char-count">0 / 2000</span>
+                            </div>
                             @error('review')<p class="review-error">{{ $message }}</p>@enderror
                         </div>
 
-                        <button type="submit" class="review-submit"><span aria-hidden="true">➤</span> {{ $myReview ? 'Simpan perubahan' : 'Kirim ulasan' }}</button>
+                        <button type="submit" class="review-submit">
+                            <span>{{ $myReview ? 'Simpan perubahan' : 'Kirim ulasan' }}</span>
+                        </button>
                     </form>
                 </section>
 
                 <section class="review-panel review-list-panel">
                     <div class="review-panel__heading review-list-panel__heading">
-                        <span class="review-panel__icon" aria-hidden="true">☆</span>
+                        <span class="review-panel__icon" aria-hidden="true">
+                            <x-icon name="star" />
+                        </span>
                         <div>
                             <h2>Ulasan pengunjung</h2>
-                            <p>{{ $reviews->count() }} {{ $reviews->count() === 1 ? 'pengalaman' : 'pengalaman' }} dibagikan</p>
+                            <p>{{ $reviews->count() }} ulasan tercatat</p>
                         </div>
                     </div>
 
@@ -78,15 +96,17 @@
                                         <h3>{{ $review->user->name }}</h3>
                                         <time datetime="{{ $review->updated_at->toDateString() }}">{{ $review->updated_at->format('d M Y') }}</time>
                                     </div>
-                                    <span class="review-item__rating" aria-label="{{ $review->rating }} dari 5 bintang">★ {{ $review->rating }}.0</span>
+                                    <span class="review-item__rating" aria-label="{{ $review->rating }} dari 5 bintang">
+                                        <x-icon name="star" class="nl-icon nl-icon--star" />
+                                        <span>{{ $review->rating }}.0</span>
+                                    </span>
                                 </div>
                                 <p>{{ $review->review }}</p>
                             </article>
                         @empty
                             <div class="review-empty">
-                                <span aria-hidden="true">✧</span>
                                 <h3>Belum ada ulasan</h3>
-                                <p>Jadilah orang pertama yang berbagi pengalaman di tempat ini.</p>
+                                <p>Jadilah yang pertama menulis ulasan untuk lokasi ini.</p>
                             </div>
                         @endforelse
                     </div>

@@ -102,9 +102,10 @@ export function initNavbar() {
                 10
             );
 
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             window.scrollTo({
                 top: target.getBoundingClientRect().top + window.scrollY - offset,
-                behavior: 'smooth',
+                behavior: reduced ? 'auto' : 'smooth',
             });
 
             // Tutup menu mobile jika terbuka

@@ -3,6 +3,8 @@ import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    darkMode: 'class',
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
@@ -12,15 +14,33 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                // Font utama J-Map
-                sans:    ['Inter', ...defaultTheme.fontFamily.sans],
-                heading: ['"Noto Serif JP"', 'Georgia', 'serif'],
+                sans: ['"Zen Kaku Gothic New"', ...defaultTheme.fontFamily.sans],
+                heading: ['"Shippori Mincho"', 'Georgia', 'serif'],
             },
             colors: {
-                // Palet warna J-Map
-                jred:   '#C1272D',
-                jcream: '#F7F1E3',
-                jblack: '#1A1A1A',
+                // Token tema: mengikuti CSS variables di :root / html.dark
+                bg: 'var(--bg)',
+                surface: {
+                    DEFAULT: 'var(--surface)',
+                    muted: 'var(--color-surface-muted)',
+                },
+                ink: 'var(--text)',
+                muted: 'var(--text-muted)',
+                accent: 'var(--accent)',
+                'accent-strong': 'var(--accent-strong)',
+                line: 'var(--border)',
+
+                // Alias yang sudah dipakai komponen lama
+                krem: 'var(--bg)',
+                kertas: 'var(--surface)',
+                tinta: 'var(--text)',
+                merah: {
+                    DEFAULT: '#C8362B',
+                    dark: '#8E1F1A',
+                },
+                sakura: '#F4B6C2',
+                abu: 'var(--text-muted)',
+                garis: 'var(--border)',
             },
         },
     },

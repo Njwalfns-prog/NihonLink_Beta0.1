@@ -1,16 +1,10 @@
 /**
- * toast.js – Sistem notifikasi toast ringan
- *
- * Penggunaan:
- *   import { showToast } from './toast.js';
- *   showToast('Berhasil disimpan!', 'success');
- *   showToast('Terjadi error', 'error');
- *   showToast('Info penting', 'info');
+ * toast.js – Notifikasi toast ringan dengan tema krem/merah NihonLink.
  */
+import { iconSvg } from './icons.js';
 
 let toastContainer = null;
 
-// Buat container toast sekali saja
 function getContainer() {
     if (toastContainer) return toastContainer;
 
@@ -20,12 +14,12 @@ function getContainer() {
     toastContainer.setAttribute('aria-atomic', 'false');
     Object.assign(toastContainer.style, {
         position: 'fixed',
-        bottom:   '24px',
-        right:    '24px',
-        zIndex:   '9998',
-        display:  'flex',
+        bottom: '24px',
+        right: '24px',
+        zIndex: '9998',
+        display: 'flex',
         flexDirection: 'column',
-        gap:      '10px',
+        gap: '10px',
         pointerEvents: 'none',
     });
 
@@ -33,83 +27,81 @@ function getContainer() {
     return toastContainer;
 }
 
-/**
- * Tampilkan sebuah toast
- * @param {string} message – Pesan yang ditampilkan
- * @param {'success'|'error'|'info'|'like'} type – Tipe toast
- * @param {number} duration – Durasi milidetik (default 3000)
- */
 export function showToast(message, type = 'info', duration = 3000) {
-    // Hormati prefers-reduced-motion: langsung hilang tanpa animasi
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const container = getContainer();
 
-    // Ikon per tipe
-    const icons = {
-        success: '✅',
-        error:   '❌',
-        info:    'ℹ️',
-        like:    '❤️',
+    const iconNames = {
+        success: 'check',
+        error: 'x',
+        info: 'info',
+        like: 'heart',
     };
 
-    // Warna aksen per tipe
     const accents = {
-        success: '#10b981',
-        error:   '#ef4444',
-        info:    '#3b82f6',
-        like:    '#C1272D',
+        success: 'var(--toast-success)',
+        error: 'var(--toast-error)',
+        info: 'var(--toast-info)',
+        like: 'var(--toast-like)',
     };
 
     const toast = document.createElement('div');
     toast.className = `jmap-toast jmap-toast--${type}`;
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-label', message);
-    toast.innerHTML = `
-        <span class="jmap-toast__icon" aria-hidden="true">${icons[type] || icons.info}</span>
-        <span class="jmap-toast__msg">${message}</span>
-    `;
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'jmap-toast__icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    iconWrap.style.color = accents[type] || accents.info;
+    iconWrap.style.display = 'inline-flex';
+    iconWrap.innerHTML = iconSvg(iconNames[type] || iconNames.info, { size: 16 });
+
+    const msgSpan = document.createElement('span');
+    msgSpan.className = 'jmap-toast__msg';
+    msgSpan.textContent = message;
+
+    toast.appendChild(iconWrap);
+    toast.appendChild(msgSpan);
 
     Object.assign(toast.style, {
-        display:       'flex',
-        alignItems:    'center',
-        gap:           '10px',
-        padding:       '12px 20px',
-        borderRadius:  '12px',
-        background:    'rgba(26,26,26,0.96)',
-        backdropFilter:'blur(12px)',
-        color:         '#fff',
-        fontSize:      '0.88rem',
-        fontWeight:    '500',
-        fontFamily:    'Inter, sans-serif',
-        boxShadow:     '0 8px 30px rgba(0,0,0,.25)',
-        borderLeft:    `3px solid ${accents[type] || accents.info}`,
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        padding: '12px 16px',
+        borderRadius: '10px',
+        background: 'var(--surface)',
+        color: 'var(--text)',
+        fontSize: '0.88rem',
+        fontWeight: '500',
+        fontFamily: "'Zen Kaku Gothic New', system-ui, sans-serif",
+        boxShadow: 'var(--shadow-md)',
+        border: '1px solid var(--border)',
+        borderLeft: `3px solid ${accents[type] || accents.info}`,
         pointerEvents: 'auto',
-        cursor:        'default',
-        minWidth:      '220px',
-        maxWidth:      '320px',
-        transform:     reduced ? 'none' : 'translateX(120%)',
-        opacity:       reduced ? '1' : '0',
-        transition:    reduced ? 'none' : 'transform 300ms cubic-bezier(0.4,0,0.2,1), opacity 300ms',
+        cursor: 'pointer',
+        minWidth: '220px',
+        maxWidth: '320px',
+        transform: reduced ? 'none' : 'translateY(12px)',
+        opacity: reduced ? '1' : '0',
+        transition: reduced ? 'none' : 'transform 200ms ease, opacity 200ms ease',
     });
 
     container.appendChild(toast);
 
-    // Animasi masuk
     if (!reduced) {
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                toast.style.transform = 'translateX(0)';
-                toast.style.opacity   = '1';
+                toast.style.transform = 'translateY(0)';
+                toast.style.opacity = '1';
             });
         });
     }
 
-    // Auto hilang
     const hide = () => {
         if (!reduced) {
-            toast.style.transform = 'translateX(120%)';
-            toast.style.opacity   = '0';
+            toast.style.transform = 'translateY(8px)';
+            toast.style.opacity = '0';
             toast.addEventListener('transitionend', () => toast.remove(), { once: true });
         } else {
             toast.remove();
@@ -118,7 +110,6 @@ export function showToast(message, type = 'info', duration = 3000) {
 
     const timer = setTimeout(hide, duration);
 
-    // Klik untuk menutup manual
     toast.addEventListener('click', () => {
         clearTimeout(timer);
         hide();

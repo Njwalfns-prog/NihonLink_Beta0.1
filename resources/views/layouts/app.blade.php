@@ -4,51 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="NihonLink – Peta interaktif subkultur Jepang di Indonesia. Temukan komunitas cosplay, event anime, dan lokasi unik.">
+    <meta name="description" content="Peta lokasi subkultur Jepang di Indonesia: toko merchandise, studio cosplay, kuliner, komunitas, dan jadwal event.">
 
     <title>NihonLink - Peta Subkultur Jepang</title>
     <link rel="icon" type="image/png" href="{{ asset('images/nihonlink-logo.png.png') }}">
 
-    {{-- Google Fonts: Noto Serif JP + Inter --}}
+    {{-- Pasang kelas dark sebelum render untuk mencegah kilatan tema --}}
+    @include('partials.theme-script')
+
+    {{-- Google Fonts: Shippori Mincho + Zen Kaku Gothic New --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 
-    {{-- Font Awesome untuk ikon --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-
-    {{-- Vite: mengompilasi CSS (app.css + aos + leaflet) dan JS (app.js) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if (request()->is('admin/places*'))
         <link rel="stylesheet" href="{{ asset('css/admin-places.css') }}?v={{ md5_file(public_path('css/admin-places.css')) }}">
     @endif
 
-    {{-- Stack CSS tambahan per-halaman --}}
     @stack('styles')
 </head>
 <body class="antialiased">
 
-    {{--
-        Splash screen NihonLink.
-        Halaman utama (welcome) meng-push partial splash ke stack ini.
-        Halaman lain tidak push ke stack ini sehingga splash tidak tampil.
-    --}}
-    @stack('splash')
+    {{-- Kanvas kelopak sakura global di belakang konten --}}
+    <canvas id="sakura-global-canvas" class="sakura-canvas" aria-hidden="true"></canvas>
 
-    {{-- Navbar sticky ramping --}}
     @include('partials.navbar')
 
-    {{-- Banner disclaimer (tampil sekali per sesi via sessionStorage) --}}
     @include('partials.disclaimer')
 
-    {{-- Konten halaman (slot Blade component) --}}
     <main id="main-content" tabindex="-1">
-
-        {{--
-            Jika halaman menyertakan slot $header (dashboard, places, dsb.),
-            render page-header di bawah navbar dengan padding yang benar.
-            Halaman welcome TIDAK mengirim $header (peta dimulai dari atas).
-        --}}
         @isset($header)
         <div class="page-header">
             <div class="page-header__inner">
@@ -57,10 +42,6 @@
         </div>
         @endisset
 
-        {{--
-            Bungkus slot dengan page-body HANYA jika ada $header.
-            Halaman welcome/peta mengelola padding-nya sendiri.
-        --}}
         @isset($header)
         <div class="page-body">
             {{ $slot }}
@@ -68,60 +49,35 @@
         @else
         {{ $slot }}
         @endisset
-
     </main>
 
-    {{-- Footer --}}
     @include('partials.footer')
 
-    {{--
-        FAB Tambah Lokasi – HANYA untuk admin.
-        TODO: Sesuaikan pengecekan role dengan sistem yang dipakai backend.
-        Saat ini menggunakan auth()->user()->role === 'admin'
-        (lihat navigation.blade.php untuk referensi pengecekan yang sama).
-    --}}
-    @auth
-        @if(auth()->user()->role === 'admin')
-        <a
-            href="{{ route('admin.places.pending') }}"
-            class="fab-add"
-            id="fab-add"
-            aria-label="Tinjau pengajuan tempat"
-            data-tooltip="Tinjau Pengajuan"
-        >
-            <i class="fas fa-clipboard-check" aria-hidden="true"></i>
-        </a>
-        @endif
-    @endauth
-
-    {{-- Tombol kembali ke atas --}}
+    {{-- Satu tombol apung: "Ke atas" di halaman biasa, "Ke peta" di halaman peta/beranda --}}
+    @php
+        $hasHeroMap = request()->routeIs('home');
+    @endphp
     <button
         id="back-to-top"
-        class="back-to-top"
-        aria-label="Kembali ke atas halaman"
-        title="Kembali ke atas"
+        class="back-to-top {{ $hasHeroMap ? 'back-to-top--map' : '' }}"
+        aria-label="{{ $hasHeroMap ? 'Kembali ke peta' : 'Kembali ke atas halaman' }}"
+        title="{{ $hasHeroMap ? 'Ke peta' : 'Ke atas' }}"
+        type="button"
     >
-        <i class="fas fa-chevron-up" aria-hidden="true"></i>
-        <span>Ke atas</span>
+        <x-icon name="{{ $hasHeroMap ? 'map' : 'chevron-up' }}" />
+        <span>{{ $hasHeroMap ? 'Ke peta' : 'Ke atas' }}</span>
     </button>
 
-    {{--
-        Status autentikasi untuk JS (map.js, guest-gate.js, dll.)
-        Dikirim sebelum @stack('scripts') agar tersedia saat modul dijalankan.
-        JANGAN ekspos data sensitif di sini.
-    --}}
     <script>
         window.nihonlinkAuth = {
             authenticated: {{ auth()->check() ? 'true' : 'false' }},
-            {{-- TODO: tambahkan field lain jika dibutuhkan JS, misal userId --}}
         };
         window.nihonlinkUrls = {
-            login:    '{{ url("/login") }}',
+            login: '{{ url("/login") }}',
             register: '{{ url("/register") }}',
         };
     </script>
 
-    {{-- Stack JS tambahan per-halaman (ditempatkan sebelum </body>) --}}
     @stack('scripts')
 
 </body>

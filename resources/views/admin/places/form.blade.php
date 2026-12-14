@@ -2,28 +2,31 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="admin-place-heading">
-            <h2>{{ $isEditing ? 'Edit Tempat' : 'Tambah Tempat' }}</h2>
-            <p>{{ $isEditing ? 'Perbarui informasi lokasi di peta.' : 'Tempat yang disimpan admin langsung tampil di peta publik.' }}</p>
+            <h2>{{ $isEditing ? 'Edit Lokasi' : 'Tambah Lokasi' }}</h2>
+            <p>{{ $isEditing ? 'Perbarui informasi lokasi di peta.' : 'Lokasi yang disimpan admin langsung tampil di peta publik.' }}</p>
         </div>
     </x-slot>
 
     <section id="admin-place-form-page" class="admin-place-page admin-place-page--form">
         <div class="admin-place-form-card">
-            <a class="admin-place-back" href="{{ route('admin.places.index') }}">← Kembali ke Kelola Tempat</a>
+            <a class="admin-place-back" href="{{ route('admin.places.index') }}">
+                <x-icon name="chevron-left" />
+                <span>Kembali ke kelola tempat</span>
+            </a>
 
             <form method="POST" action="{{ $isEditing ? route('admin.places.update', $place) : route('admin.places.store') }}" enctype="multipart/form-data" class="admin-place-form">
                 @csrf
                 @if ($isEditing) @method('PUT') @endif
 
                 <div class="admin-place-form-field">
-                    <label for="name">Nama Tempat</label>
+                    <label for="name">Nama Lokasi</label>
                     <input id="name" type="text" name="name" value="{{ old('name', $place->name) }}" required>
                     @error('name') <p class="admin-place-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="admin-place-form-field">
                     <label for="category">Kategori</label>
-                    <input id="category" type="text" name="category" value="{{ old('category', $place->category) }}" placeholder="Contoh: Kuliner, Cosplay, Anime" required>
+                    <input id="category" type="text" name="category" value="{{ old('category', $place->category) }}" placeholder="Contoh: Kuliner, Toko, Cosplay, Anime" required>
                     @error('category') <p class="admin-place-error">{{ $message }}</p> @enderror
                 </div>
 
@@ -57,7 +60,7 @@
 
                 <div class="admin-place-form-actions">
                     <a href="{{ route('admin.places.index') }}">Batal</a>
-                    <button type="submit">{{ $isEditing ? 'Simpan Perubahan' : 'Tambah ke Peta' }}</button>
+                    <button type="submit">{{ $isEditing ? 'Simpan perubahan' : 'Tambah ke peta' }}</button>
                 </div>
             </form>
         </div>

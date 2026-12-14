@@ -9,7 +9,7 @@
         "laravel/framework": "^13.0"
     },
     "require-dev": {
-        "laravel/boost": "^1.0.0"
+        "laravel/boost": "*"
     },
     "autoload": {
         "psr-4": {

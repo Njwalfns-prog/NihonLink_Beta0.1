@@ -1,47 +1,34 @@
-{{-- Footer dengan info tim dan tautan --}}
-<footer id="tentang" class="footer" role="contentinfo">
-
-    {{-- Pembatas motif seigaiha atas --}}
-    <div class="seigaiha-divider seigaiha-divider--footer" aria-hidden="true"></div>
-
+<footer class="footer" role="contentinfo">
     <div class="footer__inner">
-        {{-- Brand kolom --}}
         <div class="footer__brand">
             <a href="{{ url('/') }}" class="footer__logo" aria-label="Beranda NihonLink">
-                <span class="footer__logo-icon" aria-hidden="true">⛩</span>
-                <span class="footer__logo-text">NihonLink</span>
+                <img
+                    src="{{ asset('images/nihonlink-logo.png.png') }}"
+                    alt=""
+                    width="28"
+                    height="28"
+                    class="navbar__logo-img"
+                >
+                <span>NihonLink</span>
             </a>
             <p class="footer__brand-desc">
-                Peta interaktif subkultur Jepang di Indonesia.
-                Temukan komunitas, event, dan lokasi unik di sekitarmu.
+                Peta komunitas subkultur Jepang di Indonesia: toko merchandise, studio cosplay, kuliner, komunitas, dan jadwal event.
             </p>
-            <div class="footer__social" aria-label="Media sosial">
-                <a href="#" class="footer__social-link" aria-label="Instagram">
-                    <i class="fab fa-instagram" aria-hidden="true"></i>
-                </a>
-                <a href="#" class="footer__social-link" aria-label="Twitter / X">
-                    <i class="fab fa-x-twitter" aria-hidden="true"></i>
-                </a>
-                <a href="#" class="footer__social-link" aria-label="GitHub">
-                    <i class="fab fa-github" aria-hidden="true"></i>
-                </a>
-            </div>
         </div>
 
-        {{-- Kolom navigasi --}}
         <nav class="footer__nav" aria-label="Tautan footer">
             <h3 class="footer__nav-title">Navigasi</h3>
             <ul role="list">
-                <li><a href="{{ url('/') }}#peta" class="footer__nav-link">Jelajahi Peta</a></li>
-                <li><a href="{{ url('/') }}#kategori" class="footer__nav-link">Kategori</a></li>
+                <li><a href="{{ url('/') }}#peta" class="footer__nav-link">Lihat peta</a></li>
+                <li><a href="{{ url('/') }}#event" class="footer__nav-link">Jadwal event</a></li>
+                <li><a href="{{ route('places.index') }}" class="footer__nav-link">Daftar lokasi</a></li>
                 @auth
                     <li><a href="{{ url('/dashboard') }}" class="footer__nav-link">Dashboard</a></li>
-                    {{-- Tambah Lokasi hanya untuk admin. TODO: sesuaikan pengecekan role. --}}
                     @if(auth()->user()->role === 'admin')
-                    <li><a href="{{ route('admin.places.pending') }}" class="footer__nav-link">Tinjau Pengajuan</a></li>
-                    <li><a href="{{ route('admin.places.index') }}" class="footer__nav-link">Kelola Tempat</a></li>
+                    <li><a href="{{ route('admin.places.pending') }}" class="footer__nav-link">Tinjau pengajuan</a></li>
+                    <li><a href="{{ route('admin.places.index') }}" class="footer__nav-link">Kelola tempat</a></li>
                     @else
-                    <li><a href="{{ route('places.create') }}" class="footer__nav-link">Ajukan Tempat</a></li>
+                    <li><a href="{{ route('places.create') }}" class="footer__nav-link">Ajukan lokasi</a></li>
                     @endif
                 @else
                     <li><a href="{{ url('/login') }}" class="footer__nav-link">Masuk</a></li>
@@ -50,47 +37,21 @@
             </ul>
         </nav>
 
-        {{-- Kolom kategori --}}
         <nav class="footer__nav" aria-label="Kategori lokasi">
             <h3 class="footer__nav-title">Kategori</h3>
             <ul role="list">
-                <li><a href="#" class="footer__nav-link" data-category-name="cosplay">Cosplay</a></li>
-                <li><a href="#" class="footer__nav-link" data-category-name="anime">Anime</a></li>
-                <li><a href="#" class="footer__nav-link" data-category-name="event">Event</a></li>
-                <li><a href="#" class="footer__nav-link" data-category-name="komunitas">Komunitas</a></li>
-                <li><a href="#" class="footer__nav-link" data-category-name="merchandise">Merchandise</a></li>
+                <li><a href="{{ url('/') }}#peta" class="footer__nav-link" data-category-name="cosplay">Cosplay</a></li>
+                <li><a href="{{ url('/') }}#peta" class="footer__nav-link" data-category-name="anime">Anime</a></li>
+                <li><a href="{{ url('/') }}#peta" class="footer__nav-link" data-category-name="event">Event</a></li>
+                <li><a href="{{ url('/') }}#peta" class="footer__nav-link" data-category-name="komunitas">Komunitas</a></li>
+                <li><a href="{{ url('/') }}#peta" class="footer__nav-link" data-category-name="merchandise">Merchandise</a></li>
+                <li><a href="{{ url('/') }}#peta" class="footer__nav-link" data-category-name="kuliner">Kuliner</a></li>
+                <li><a href="{{ url('/') }}#peta" class="footer__nav-link" data-category-name="toko">Toko</a></li>
             </ul>
         </nav>
-
-        {{-- Kolom tim --}}
-        <div class="footer__team">
-            <h3 class="footer__nav-title">Tim Pengembang</h3>
-            <ul class="footer__team-list" role="list">
-                <li class="footer__team-member">
-                    <span class="footer__team-avatar" aria-hidden="true">🧑‍💻</span>
-                    <span>Frontend Developer</span>
-                </li>
-                <li class="footer__team-member">
-                    <span class="footer__team-avatar" aria-hidden="true">🧑‍💻</span>
-                    <span>Backend Developer</span>
-                </li>
-                <li class="footer__team-member">
-                    <span class="footer__team-avatar" aria-hidden="true">🎨</span>
-                    <span>UI / UX Designer</span>
-                </li>
-                <li class="footer__team-member">
-                    <span class="footer__team-avatar" aria-hidden="true">📊</span>
-                    <span>Data & Research</span>
-                </li>
-            </ul>
-        </div>
     </div>
 
-    {{-- Bottom bar --}}
     <div class="footer__bottom">
-        <p>
-            &copy; {{ date('Y') }} <strong>NihonLink</strong> &ndash; Japanese Subculture Map Indonesia.
-            Dibuat dengan <span class="footer__heart" aria-label="cinta">❤</span> untuk komunitas jejepangan.
-        </p>
+        <p>&copy; {{ date('Y') }} <strong>NihonLink</strong>. Peta subkultur Jepang di Indonesia.</p>
     </div>
 </footer>

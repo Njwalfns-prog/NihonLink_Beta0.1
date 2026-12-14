@@ -4,300 +4,250 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>NihonLink - Peta Subkultur Jepang</title>
+    <title>Masuk – NihonLink</title>
     <link rel="icon" type="image/png" href="{{ asset('images/nihonlink-logo.png.png') }}">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    {{-- Pasang kelas dark sebelum render untuk mencegah kilatan tema --}}
+    @include('partials.theme-script')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        html, body { height: 100%; margin: 0; }
-        .hero-bg {
-            background-image: url('https://images.unsplash.com/photo-1478860409698-8707f313ee8b?auto=format&fit=crop&w=1500&q=80');
-            background-size: cover;
-            background-position: center;
-        }
-        .kanji-strip {
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            background: rgba(153,27,27,0.85);
-            color: rgba(255,255,255,0.85);
-            font-size: 1rem;
-            letter-spacing: 0.15em;
-            padding: 1.5rem 0.5rem;
-            user-select: none;
-        }
-        .tab-active {
-            background: #e11d48;
-            color: #fff;
-        }
-        .tab-inactive {
-            background: #f1f5f9;
-            color: #64748b;
-        }
-    </style>
 </head>
-<body class="font-sans antialiased h-full">
-<div class="min-h-screen flex">
+<body class="font-sans antialiased bg-krem text-tinta min-h-screen">
+<canvas id="sakura-global-canvas" class="sakura-canvas" aria-hidden="true"></canvas>
 
-    {{-- ===== LEFT: HERO ===== --}}
-    <div class="hidden lg:flex flex-1 relative hero-bg">
-        {{-- Dark overlay --}}
-        <div class="absolute inset-0 bg-black/50"></div>
+<div class="relative z-10 min-h-screen flex flex-col lg:flex-row">
+    @include('partials.theme-toggle', ['class' => 'theme-toggle--guest'])
 
-        {{-- Hero content --}}
-        <div class="relative z-10 flex flex-col justify-center items-start p-16 text-white max-w-xl">
-            {{-- Logo --}}
-            <div class="flex items-center gap-3 mb-8">
-                <img src="{{ asset('images/nihonlink-logo.png.png') }}" alt="Logo NihonLink" class="h-10 w-10 object-contain">
-                <span class="text-2xl font-bold tracking-wide">NihonLink J-MAP</span>
-            </div>
+    {{-- Kiri: Penjelasan & karakter transparan di atas krem --}}
+    <div class="hidden lg:flex lg:w-1/2 flex-col justify-center px-14 py-12 border-r border-garis">
+        <div class="max-w-lg">
+            <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 mb-8">
+                <img src="{{ asset('images/nihonlink-logo.png.png') }}" alt="NihonLink" class="h-9 w-9 object-contain rounded">
+                <span class="font-heading text-2xl font-bold text-tinta">NihonLink</span>
+            </a>
 
-            {{-- Headline --}}
-            <h1 class="text-4xl font-bold leading-tight mb-4">
-                Jelajahi Dunia<br>
-                <span class="text-red-400">Subkultur Jepang</span><br>
-                di Sekitarmu
+            <h1 class="font-heading text-4xl font-bold text-tinta leading-tight mb-4">
+                Peta Lokasi Subkultur Jepang
             </h1>
 
-            {{-- Description --}}
-            <p class="text-base text-white/80 mb-8 leading-relaxed">
-                Temukan lokasi, komunitas, dan tempat menarik seputar budaya Jepang.
-                Dari restoran, toko anime, hingga event cosplay — semua ada di sini!
+            <p class="text-base text-abu leading-relaxed mb-6" style="max-width: 56ch;">
+                Cari toko merchandise, studio cosplay, kedai kuliner, dan jadwal event anime terdekat di kotamu.
             </p>
 
-            {{-- Badge Pills --}}
-            <div class="flex flex-wrap gap-2">
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-600 text-white">🍜 Restoran Jepang</span>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-600 text-white">📦 Toko Anime</span>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-violet-500 text-white">🎭 Cosplay</span>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold border border-white/60 text-white">📅 Event</span>
-            </div>
+            <img
+                src="{{ asset('images/karakter.png') }}"
+                alt="Ilustrasi NihonLink"
+                class="w-full max-w-xs mx-auto object-contain"
+                width="768"
+                height="1024"
+            >
         </div>
     </div>
 
-    {{-- ===== RIGHT: Kanji strip + Form ===== --}}
-    <div class="flex">
-        {{-- Kanji vertical strip --}}
-        <div class="kanji-strip hidden lg:flex items-center">
-            日本のサブカルチャー
-        </div>
+    {{-- Kanan: Formulir Masuk / Daftar --}}
+    <div class="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
+        <div class="w-full max-w-md">
+            <div class="flex items-center justify-between mb-6 lg:hidden">
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-2">
+                    <img src="{{ asset('images/nihonlink-logo.png.png') }}" alt="NihonLink" class="h-8 w-8 object-contain rounded">
+                    <span class="font-heading text-xl font-bold text-tinta">NihonLink</span>
+                </a>
+                <a href="{{ route('home') }}" class="text-sm font-bold text-accent-strong hover:underline">Jelajahi Peta</a>
+            </div>
 
-        {{-- Form area --}}
-        <div class="flex items-center justify-center bg-slate-100 w-full lg:w-[480px] px-6 py-10">
-            <div class="w-full max-w-md">
+            <div class="bg-white border border-garis rounded-2xl p-6 sm:p-8">
+                <div class="flex items-center gap-2.5 mb-1">
+                    <span class="text-accent"><x-icon name="user" /></span>
+                    <h2 class="font-heading text-2xl font-bold text-tinta">Masuk ke Akun</h2>
+                </div>
+                <p class="text-sm text-abu mb-6">Simpan lokasi favorit, tulis ulasan, atau ajukan tempat baru.</p>
 
-                {{-- Card --}}
-                <div class="bg-white rounded-3xl shadow-2xl p-8">
-
-                    {{-- Card header --}}
-                    <div class="flex items-center gap-3 mb-1">
-                        <svg class="w-7 h-7 text-red-500" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2a5 5 0 110 10A5 5 0 0112 2zm0 12c5.33 0 8 2.67 8 4v2H4v-2c0-1.33 2.67-4 8-4z"/>
-                        </svg>
-                        <h2 class="text-xl font-bold text-gray-800">Selamat Datang!</h2>
+                @if (session('status'))
+                    <div class="mb-4 text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2.5">
+                        {{ session('status') }}
                     </div>
-                    <p class="text-sm text-gray-500 mb-6 ml-10">Masuk atau daftar untuk melanjutkan ke NihonLink.</p>
+                @endif
 
-                    {{-- Session status --}}
-                    @if (session('status'))
-                        <div class="mb-4 text-sm text-green-600 bg-green-50 rounded-lg px-4 py-2">
-                            {{ session('status') }}
+                <div class="grid grid-cols-2 rounded-full bg-krem border border-garis p-1 mb-6" id="tabSwitcher">
+                    <button type="button" id="btnLogin"
+                            class="py-2 rounded-full text-sm font-bold transition bg-merah text-white"
+                            onclick="switchTab('login')">
+                        Masuk
+                    </button>
+                    <button type="button" id="btnRegister"
+                            class="py-2 rounded-full text-sm font-bold transition text-abu"
+                            onclick="switchTab('register')">
+                        Daftar
+                    </button>
+                </div>
+
+                {{-- Form Masuk --}}
+                <div id="panelLogin">
+                    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                        @csrf
+
+                        <div>
+                            <label for="email" class="block text-sm font-bold text-tinta mb-1.5">Alamat Email</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3 flex items-center text-abu pointer-events-none">
+                                    <x-icon name="mail" />
+                                </span>
+                                <input id="email" name="email" type="email"
+                                       value="{{ old('email') }}" required autofocus autocomplete="username"
+                                       placeholder="email@contoh.com"
+                                       class="w-full rounded-lg border border-garis bg-white pl-10 pr-4 py-2.5 text-sm text-tinta focus:outline-none focus:border-merah focus:ring-2 focus:ring-merah/20 @error('email') border-merah @enderror">
+                            </div>
+                            @error('email')
+                                <p class="mt-1 text-xs text-accent-strong">{{ $message }}</p>
+                            @enderror
                         </div>
-                    @endif
 
-                    {{-- Tab Switcher --}}
-                    <div class="flex rounded-full bg-slate-100 p-1 mb-6" id="tabSwitcher">
-                        <button type="button" id="btnLogin"
-                                class="flex-1 py-2 rounded-full text-sm font-semibold transition tab-active"
-                                onclick="switchTab('login')">
+                        <div>
+                            <label for="password" class="block text-sm font-bold text-tinta mb-1.5">Kata Sandi</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3 flex items-center text-abu pointer-events-none">
+                                    <x-icon name="lock" />
+                                </span>
+                                <input id="password" name="password" type="password"
+                                       required autocomplete="current-password"
+                                       placeholder="Kata sandi"
+                                       class="w-full rounded-lg border border-garis bg-white pl-10 pr-10 py-2.5 text-sm text-tinta focus:outline-none focus:border-merah focus:ring-2 focus:ring-merah/20 @error('password') border-merah @enderror">
+                                <button type="button" onclick="togglePwd('password')"
+                                        aria-label="Tampilkan atau sembunyikan kata sandi"
+                                        class="absolute inset-y-0 right-3 flex items-center text-abu hover:text-accent-strong">
+                                    <x-icon name="eye" />
+                                </button>
+                            </div>
+                            @error('password')
+                                <p class="mt-1 text-xs text-accent-strong">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center gap-2 text-sm text-abu cursor-pointer">
+                                <input type="checkbox" name="remember" class="rounded border-garis text-accent focus:ring-merah">
+                                <span>Ingat saya</span>
+                            </label>
+                            @if (Route::has('password.request'))
+                                <a href="{{ route('password.request') }}" class="text-sm font-medium text-accent-strong hover:underline">
+                                    Lupa kata sandi?
+                                </a>
+                            @endif
+                        </div>
+
+                        <button type="submit"
+                                class="w-full flex items-center justify-center bg-merah hover:bg-merah-dark text-white font-bold py-2.5 rounded-full transition">
                             Masuk
                         </button>
-                        <button type="button" id="btnRegister"
-                                class="flex-1 py-2 rounded-full text-sm font-semibold transition tab-inactive"
-                                onclick="switchTab('register')">
+
+                        <p class="text-center text-sm text-abu pt-1">
+                            Belum punya akun?
+                            <button type="button" onclick="switchTab('register')"
+                                    class="text-accent-strong font-bold hover:underline">
+                                Daftar
+                            </button>
+                        </p>
+                    </form>
+                </div>
+
+                {{-- Form Daftar --}}
+                <div id="panelRegister" class="hidden">
+                    <form method="POST" action="{{ route('register') }}" class="space-y-4">
+                        @csrf
+
+                        <div>
+                            <label for="reg_name" class="block text-sm font-bold text-tinta mb-1.5">Nama Lengkap</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3 flex items-center text-abu pointer-events-none">
+                                    <x-icon name="user" />
+                                </span>
+                                <input id="reg_name" name="name" type="text"
+                                       value="{{ old('name') }}" required autocomplete="name"
+                                       placeholder="Nama lengkap"
+                                       class="w-full rounded-lg border border-garis bg-white pl-10 pr-4 py-2.5 text-sm text-tinta focus:outline-none focus:border-merah focus:ring-2 focus:ring-merah/20 @error('name') border-merah @enderror">
+                            </div>
+                            @error('name')
+                                <p class="mt-1 text-xs text-accent-strong">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="reg_email" class="block text-sm font-bold text-tinta mb-1.5">Alamat Email</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3 flex items-center text-abu pointer-events-none">
+                                    <x-icon name="mail" />
+                                </span>
+                                <input id="reg_email" name="email" type="email"
+                                       value="{{ old('email') }}" required autocomplete="username"
+                                       placeholder="email@contoh.com"
+                                       class="w-full rounded-lg border border-garis bg-white pl-10 pr-4 py-2.5 text-sm text-tinta focus:outline-none focus:border-merah focus:ring-2 focus:ring-merah/20 @error('email') border-merah @enderror">
+                            </div>
+                            @error('email')
+                                <p class="mt-1 text-xs text-accent-strong">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="reg_password" class="block text-sm font-bold text-tinta mb-1.5">Kata Sandi</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3 flex items-center text-abu pointer-events-none">
+                                    <x-icon name="lock" />
+                                </span>
+                                <input id="reg_password" name="password" type="password"
+                                       required autocomplete="new-password"
+                                       placeholder="Minimal 8 karakter"
+                                       class="w-full rounded-lg border border-garis bg-white pl-10 pr-10 py-2.5 text-sm text-tinta focus:outline-none focus:border-merah focus:ring-2 focus:ring-merah/20 @error('password') border-merah @enderror">
+                                <button type="button" onclick="togglePwd('reg_password')"
+                                        aria-label="Tampilkan atau sembunyikan kata sandi"
+                                        class="absolute inset-y-0 right-3 flex items-center text-abu hover:text-accent-strong">
+                                    <x-icon name="eye" />
+                                </button>
+                            </div>
+                            @error('password')
+                                <p class="mt-1 text-xs text-accent-strong">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="reg_password_confirmation" class="block text-sm font-bold text-tinta mb-1.5">Konfirmasi Kata Sandi</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3 flex items-center text-abu pointer-events-none">
+                                    <x-icon name="lock" />
+                                </span>
+                                <input id="reg_password_confirmation" name="password_confirmation" type="password"
+                                       required autocomplete="new-password"
+                                       placeholder="Ulangi kata sandi"
+                                       class="w-full rounded-lg border border-garis bg-white pl-10 pr-10 py-2.5 text-sm text-tinta focus:outline-none focus:border-merah focus:ring-2 focus:ring-merah/20 @error('password_confirmation') border-merah @enderror">
+                                <button type="button" onclick="togglePwd('reg_password_confirmation')"
+                                        aria-label="Tampilkan atau sembunyikan kata sandi"
+                                        class="absolute inset-y-0 right-3 flex items-center text-abu hover:text-accent-strong">
+                                    <x-icon name="eye" />
+                                </button>
+                            </div>
+                            @error('password_confirmation')
+                                <p class="mt-1 text-xs text-accent-strong">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <button type="submit"
+                                class="w-full flex items-center justify-center bg-merah hover:bg-merah-dark text-white font-bold py-2.5 rounded-full transition">
                             Daftar
                         </button>
-                    </div>
 
-                    {{-- ===== LOGIN FORM ===== --}}
-                    <div id="panelLogin">
-                        <form method="POST" action="{{ route('login') }}" class="space-y-4">
-                            @csrf
-
-                            {{-- Email --}}
-                            <div>
-                                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Alamat Email</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-3 flex items-center text-gray-400">
-                                        <i class="fa-regular fa-envelope text-sm"></i>
-                                    </span>
-                                    <input id="email" name="email" type="email"
-                                           value="{{ old('email') }}" required autofocus autocomplete="username"
-                                           placeholder="email@contoh.com"
-                                           class="w-full rounded-xl border border-gray-200 bg-slate-50 pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 @error('email') border-rose-500 @enderror">
-                                </div>
-                                @error('email')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            {{-- Password --}}
-                            <div>
-                                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Kata Sandi</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-3 flex items-center text-gray-400">
-                                        <i class="fa-solid fa-lock text-sm"></i>
-                                    </span>
-                                    <input id="password" name="password" type="password"
-                                           required autocomplete="current-password"
-                                           placeholder="Kata sandi"
-                                           class="w-full rounded-xl border border-gray-200 bg-slate-50 pl-9 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 @error('password') border-rose-500 @enderror">
-                                    <button type="button" onclick="togglePwd('password','eyeLogin')"
-                                            class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600">
-                                        <i id="eyeLogin" class="fa-regular fa-eye text-sm"></i>
-                                    </button>
-                                </div>
-                                @error('password')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            {{-- Remember + Forgot --}}
-                            <div class="flex items-center justify-between">
-                                <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-                                    <input type="checkbox" name="remember" class="rounded border-gray-300 text-rose-600 focus:ring-rose-500">
-                                    Ingat saya
-                                </label>
-                                @if (Route::has('password.request'))
-                                    <a href="{{ route('password.request') }}" class="text-sm text-red-600 hover:text-red-500">
-                                        Lupa kata sandi?
-                                    </a>
-                                @endif
-                            </div>
-
-                            {{-- Submit --}}
-                            <button type="submit"
-                                    class="w-full flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-semibold py-2.5 rounded-xl transition">
+                        <p class="text-center text-sm text-abu pt-1">
+                            Sudah punya akun?
+                            <button type="button" onclick="switchTab('login')"
+                                    class="text-accent-strong font-bold hover:underline">
                                 Masuk
-                                <i class="fa-solid fa-arrow-right text-sm"></i>
                             </button>
-
-                            {{-- Footer --}}
-                            <p class="text-center text-sm text-gray-500 pt-1">
-                                Belum punya akun?
-                                <button type="button" onclick="switchTab('register')"
-                                        class="text-red-600 font-medium hover:underline">
-                                    Daftar sekarang
-                                </button>
-                            </p>
-                        </form>
-                    </div>
-
-                    {{-- ===== REGISTER FORM ===== --}}
-                    <div id="panelRegister" class="hidden">
-                        <form method="POST" action="{{ route('register') }}" class="space-y-4">
-                            @csrf
-
-                            {{-- Name --}}
-                            <div>
-                                <label for="reg_name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-3 flex items-center text-gray-400">
-                                        <i class="fa-regular fa-user text-sm"></i>
-                                    </span>
-                                    <input id="reg_name" name="name" type="text"
-                                           value="{{ old('name') }}" required autocomplete="name"
-                                           placeholder="Nama lengkap"
-                                           class="w-full rounded-xl border border-gray-200 bg-slate-50 pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 @error('name') border-rose-500 @enderror">
-                                </div>
-                                @error('name')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            {{-- Email --}}
-                            <div>
-                                <label for="reg_email" class="block text-sm font-medium text-gray-700 mb-1">Alamat Email</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-3 flex items-center text-gray-400">
-                                        <i class="fa-regular fa-envelope text-sm"></i>
-                                    </span>
-                                    <input id="reg_email" name="email" type="email"
-                                           value="{{ old('email') }}" required autocomplete="username"
-                                           placeholder="email@contoh.com"
-                                           class="w-full rounded-xl border border-gray-200 bg-slate-50 pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 @error('email') border-rose-500 @enderror">
-                                </div>
-                                @error('email')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            {{-- Password --}}
-                            <div>
-                                <label for="reg_password" class="block text-sm font-medium text-gray-700 mb-1">Kata Sandi</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-3 flex items-center text-gray-400">
-                                        <i class="fa-solid fa-lock text-sm"></i>
-                                    </span>
-                                    <input id="reg_password" name="password" type="password"
-                                           required autocomplete="new-password"
-                                           placeholder="Min. 8 karakter"
-                                           class="w-full rounded-xl border border-gray-200 bg-slate-50 pl-9 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 @error('password') border-rose-500 @enderror">
-                                    <button type="button" onclick="togglePwd('reg_password','eyeReg')"
-                                            class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600">
-                                        <i id="eyeReg" class="fa-regular fa-eye text-sm"></i>
-                                    </button>
-                                </div>
-                                @error('password')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            {{-- Confirm Password --}}
-                            <div>
-                                <label for="reg_password_confirmation" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Kata Sandi</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-3 flex items-center text-gray-400">
-                                        <i class="fa-solid fa-lock text-sm"></i>
-                                    </span>
-                                    <input id="reg_password_confirmation" name="password_confirmation" type="password"
-                                           required autocomplete="new-password"
-                                           placeholder="Ulangi kata sandi"
-                                           class="w-full rounded-xl border border-gray-200 bg-slate-50 pl-9 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 @error('password_confirmation') border-rose-500 @enderror">
-                                    <button type="button" onclick="togglePwd('reg_password_confirmation','eyeRegConf')"
-                                            class="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600">
-                                        <i id="eyeRegConf" class="fa-regular fa-eye text-sm"></i>
-                                    </button>
-                                </div>
-                                @error('password_confirmation')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            {{-- Submit --}}
-                            <button type="submit"
-                                    class="w-full flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-semibold py-2.5 rounded-xl transition">
-                                Daftar
-                                <i class="fa-solid fa-arrow-right text-sm"></i>
-                            </button>
-
-                            {{-- Footer --}}
-                            <p class="text-center text-sm text-gray-500 pt-1">
-                                Sudah punya akun?
-                                <button type="button" onclick="switchTab('login')"
-                                        class="text-red-600 font-medium hover:underline">
-                                    Masuk di sini
-                                </button>
-                            </p>
-                        </form>
-                    </div>
-
-                </div>{{-- end card --}}
+                        </p>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
-
 </div>
 
 <script>
@@ -310,32 +260,29 @@
         if (tab === 'login') {
             login.classList.remove('hidden');
             reg.classList.add('hidden');
-            btnL.classList.replace('tab-inactive', 'tab-active');
-            btnR.classList.replace('tab-active', 'tab-inactive');
+            btnL.classList.add('bg-merah', 'text-white');
+            btnL.classList.remove('text-abu');
+            btnR.classList.remove('bg-merah', 'text-white');
+            btnR.classList.add('text-abu');
         } else {
             reg.classList.remove('hidden');
             login.classList.add('hidden');
-            btnR.classList.replace('tab-inactive', 'tab-active');
-            btnL.classList.replace('tab-active', 'tab-inactive');
+            btnR.classList.add('bg-merah', 'text-white');
+            btnR.classList.remove('text-abu');
+            btnL.classList.remove('bg-merah', 'text-white');
+            btnL.classList.add('text-abu');
         }
     }
 
-    function togglePwd(inputId, iconId) {
+    function togglePwd(inputId) {
         const input = document.getElementById(inputId);
-        const icon = document.getElementById(iconId);
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.replace('fa-eye', 'fa-eye-slash');
-        } else {
-            input.type = 'password';
-            icon.classList.replace('fa-eye-slash', 'fa-eye');
-        }
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
     }
 
-    // Auto-switch to register tab when ?tab=register or when register errors exist
     const urlParams = new URLSearchParams(window.location.search);
     const shouldShowRegister = urlParams.get('tab') === 'register'
-        @if ($errors->hasAny(['name']) || $errors->any())
+        @if ($errors->hasAny(['name']))
             || true
         @endif
         ;
